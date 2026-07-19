@@ -47,8 +47,9 @@ export function Navbar() {
 
         <div className="flex items-center gap-3">
           <a
-            href="#"
-            aria-label="GitHub repository (coming soon)"
+            href="https://github.com/phu1271997/verdaro"
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden sm:block font-mono text-xs uppercase tracking-[0.15em] text-ink/70 hover:text-ink transition-colors"
           >
             GitHub

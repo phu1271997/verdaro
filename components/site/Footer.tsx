@@ -89,8 +89,9 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="#"
-                  aria-label="GitHub repository (coming soon)"
+                  href="https://github.com/phu1271997/verdaro"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:text-field transition-colors"
                 >
                   GitHub
