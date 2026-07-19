@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-fraunces: "Fraunces", Georgia, serif;
+    --font-geist-sans: "Geist", system-ui, sans-serif;
+    --font-geist-mono: "Geist Mono", ui-monospace, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: #EDEBE4;
+    color: #1A1E1B;
+    font-feature-settings: "ss01", "ss02", "cv11";
+  }
+
+  ::selection {
+    background-color: #2D4A3E;
+    color: #EDEBE4;
+  }
+
+  /* Fraunces variable settings - soft, warm axis */
+  .font-display {
+    font-variation-settings: "SOFT" 50, "WONK" 0, "opsz" 144;
+  }
+  .font-display-italic {
+    font-style: italic;
+    font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  }
+}
+
+@layer components {
+  .container-content {
+    @apply max-w-content mx-auto px-6 sm:px-8 lg:px-12;
+  }
+
+  .section-label {
+    @apply font-mono text-xs uppercase tracking-[0.18em] text-field/70;
+  }
+
+  .paper-grain {
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(45, 74, 62, 0.03) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(107, 44, 44, 0.025) 0%, transparent 40%);
+  }
+
+  .divider-hair {
+    @apply border-t border-ink/10;
+  }
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
