@@ -254,6 +254,27 @@ export const REGISTRY_ABI = [
 
 export const USDC_ABI = [
   {
+    "name": "transfer",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
     "name": "approve",
     "type": "function",
     "inputs": [
