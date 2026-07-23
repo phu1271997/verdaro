@@ -13,6 +13,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://verdaro.vercel.app"),
   title: "Verdaro — Carbon credit verification, settled at the source",
   description:
     "Verdaro is an agentic settlement layer for carbon credits. AI verifier agents validate on-farm sustainability practices and pay smallholder farmers directly in USDC, on Arc.",
@@ -36,12 +37,22 @@ export const metadata: Metadata = {
       "Autonomous carbon credit verification and USDC settlement for smallholder farmers, built on Arc.",
     type: "website",
     locale: "en_US",
+    url: "https://verdaro.vercel.app",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Verdaro — Programmable Carbon Settlement on Arc",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Verdaro — Carbon credit verification, settled at the source",
     description:
       "Autonomous carbon credit verification and USDC settlement for smallholder farmers, built on Arc.",
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,

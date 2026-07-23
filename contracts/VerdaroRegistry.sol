@@ -2,7 +2,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
 contract VerdaroRegistry {
+    IERC20 public immutable usdc;
+
     struct Submission {
         uint256 id;
         address farmer;
@@ -34,6 +42,16 @@ contract VerdaroRegistry {
         uint256 confidence,
         uint256 payoutAmount
     );
+
+    event USDCPayoutSettled(
+        uint256 indexed id,
+        address indexed farmer,
+        uint256 amount
+    );
+
+    constructor() {
+        usdc = IERC20(0x3600000000000000000000000000000000000000);
+    }
 
     function submitEvidence(
         string memory crop,
@@ -74,6 +92,16 @@ contract VerdaroRegistry {
         sub.payoutAmount = payoutAmount;
 
         emit FarmVerified(id, msg.sender, verified, confidence, payoutAmount);
+
+        if (verified && payoutAmount > 0) {
+            uint256 poolBal = usdc.balanceOf(address(this));
+            if (poolBal >= payoutAmount) {
+                require(usdc.transfer(sub.farmer, payoutAmount), "USDC pool transfer failed");
+            } else {
+                require(usdc.transferFrom(msg.sender, sub.farmer, payoutAmount), "USDC transferFrom failed");
+            }
+            emit USDCPayoutSettled(id, sub.farmer, payoutAmount);
+        }
     }
 }
 

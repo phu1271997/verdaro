@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { REGISTRY_ABI, REGISTRY_BYTECODE } from "@/lib/contract";
+import { REGISTRY_ABI, REGISTRY_BYTECODE, USDC_ABI } from "@/lib/contract";
 
 declare global {
   interface Window {
@@ -422,6 +422,16 @@ export default function LaunchPage() {
     
     if (walletMode === "web3" && contractAddress) {
       try {
+        const chainHex = await window.ethereum.request({ method: "eth_chainId" });
+        if (parseInt(chainHex, 16) !== ARC_TESTNET_CHAIN_ID_DEC) {
+          addLog("warning", "Wallet not on Arc Testnet. Switching...");
+          await switchNetworkToArc();
+          const recheck = await window.ethereum.request({ method: "eth_chainId" });
+          if (parseInt(recheck, 16) !== ARC_TESTNET_CHAIN_ID_DEC) {
+            throw new Error("Wallet must be on Arc Testnet.");
+          }
+        }
+
         addLog("info", "Preparing on-chain submission transaction...");
         const { encodeFunctionData } = await import("viem");
         const txData = encodeFunctionData({
@@ -460,17 +470,96 @@ export default function LaunchPage() {
 
         if (receipt && receipt.status === "0x1") {
           addLog("success", `Submission confirmed on chain in block ${parseInt(receipt.blockNumber, 16)}!`);
-          
+
+          // Extract submission id from FarmSubmitted event (topic[1] = indexed id)
+          const FARM_SUBMITTED_TOPIC = "0xc306e53d3796ddeb4464afac59db695e2f1dd6a9f15f108da65ba7d7043857ba";
+          const submittedLog = (receipt.logs || []).find(
+            (l: any) => l.topics && l.topics[0]?.toLowerCase() === FARM_SUBMITTED_TOPIC
+          );
+          if (!submittedLog) {
+            throw new Error("FarmSubmitted event not found in receipt.");
+          }
+          const submissionId = BigInt(submittedLog.topics[1]);
+          addLog("info", `Submission ID: ${submissionId.toString()}`);
+
           setFlowState("verifying");
           await runVerifierSimulation(crop, coordinates, practices, confidenceVal, estimatedCo2);
 
           setFlowState("settling");
           addLog("info", "Verifier Agent signing verification call...");
-          
+
+          const payoutAmountWei = 24000000n; // 24 USDC (6 decimals)
+
+          // Check contract USDC pool balance & verifier allowance
+          const paddedAddr = web3Address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+          const paddedSpender = contractAddress.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+          const poolBalData = "0x70a08231" + contractAddress.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+          let poolBal = 0n;
+          try {
+            const res = await window.ethereum.request({
+              method: "eth_call",
+              params: [{ to: USDC_ARC_TESTNET, data: poolBalData }, "latest"],
+            });
+            if (res && res !== "0x") poolBal = BigInt(res);
+          } catch (e) {}
+
+          if (poolBal < payoutAmountWei) {
+            const allowanceData = "0xdd62ed3e" + paddedAddr + paddedSpender;
+            let allowance = 0n;
+            try {
+              const res = await window.ethereum.request({
+                method: "eth_call",
+                params: [{ to: USDC_ARC_TESTNET, data: allowanceData }, "latest"],
+              });
+              if (res && res !== "0x") allowance = BigInt(res);
+            } catch (e) {}
+
+            if (allowance < payoutAmountWei) {
+              addLog("info", "USDC Allowance insufficient for settlement. Requesting USDC approval...");
+              const approveData = encodeFunctionData({
+                abi: USDC_ABI,
+                functionName: "approve",
+                args: [contractAddress as `0x${string}`, 240000000n], // 240 USDC
+              });
+
+              const approveTxHash = await window.ethereum.request({
+                method: "eth_sendTransaction",
+                params: [{
+                  from: web3Address,
+                  to: USDC_ARC_TESTNET,
+                  data: approveData,
+                  maxFeePerGas: "0x9502f9000",
+                  maxPriorityFeePerGas: "0x77359400",
+                }],
+              });
+
+              addLog("info", `Approve tx sent: ${approveTxHash.substring(0, 16)}... awaiting confirmation...`);
+              let appReceipt = null;
+              let aRetries = 0;
+              while (!appReceipt && aRetries < 20) {
+                await new Promise((resolve) => setTimeout(resolve, 800));
+                try {
+                  appReceipt = await window.ethereum.request({
+                    method: "eth_getTransactionReceipt",
+                    params: [approveTxHash],
+                  });
+                } catch (e) {}
+                aRetries++;
+              }
+              if (appReceipt && appReceipt.status === "0x1") {
+                addLog("success", "USDC spending approved on-chain!");
+              } else {
+                throw new Error("USDC approval transaction failed.");
+              }
+            }
+          } else {
+            addLog("info", "Contract pool holds sufficient USDC balance for automatic settlement.");
+          }
+
           const verifyData = encodeFunctionData({
             abi: REGISTRY_ABI,
             functionName: "verifySubmission",
-            args: [0n, true, BigInt(confidenceVal), 24000000n],
+            args: [submissionId, true, BigInt(confidenceVal), payoutAmountWei],
           });
 
           const verifyTxHash = await window.ethereum.request({
@@ -488,7 +577,7 @@ export default function LaunchPage() {
           
           let verifyReceipt = null;
           let vRetries = 0;
-          while (!verifyReceipt && vRetries < 15) {
+          while (!verifyReceipt && vRetries < 20) {
             await new Promise((resolve) => setTimeout(resolve, 800));
             try {
               verifyReceipt = await window.ethereum.request({
@@ -500,7 +589,7 @@ export default function LaunchPage() {
           }
 
           if (verifyReceipt && verifyReceipt.status === "0x1") {
-            addLog("success", "Verification verified and settled on-chain!");
+            addLog("success", "Verification & USDC Payout settled on-chain!");
             setFlowState("completed");
             await fetchWeb3Balance(web3Address);
 
