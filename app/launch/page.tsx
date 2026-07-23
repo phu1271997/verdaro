@@ -156,11 +156,49 @@ export default function LaunchPage() {
     setLogs((prev) => [...prev, { type, text, time }]);
   }, []);
 
-  // load saved contract address
+  // Verify a contract at `addr` is actually a VerdaroRegistry by calling `usdc()`.
+  // Returns true if the returned address matches Arc USDC, false otherwise.
+  const validateContract = useCallback(async (addr: string): Promise<boolean> => {
+    try {
+      // Selector for `usdc()` = keccak256("usdc()")[:4] = 0x3e413bee
+      const res = await fetch(ARC_TESTNET_RPC, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "eth_call",
+          params: [{ to: addr, data: "0x3e413bee" }, "latest"],
+        }),
+      });
+      const j = await res.json();
+      const out: string | undefined = j?.result;
+      if (!out || out === "0x" || out.length < 66) return false;
+      // last 40 hex chars = address
+      const returned = "0x" + out.slice(-40).toLowerCase();
+      return returned === USDC_ARC_TESTNET.toLowerCase();
+    } catch {
+      return false;
+    }
+  }, []);
+
+  // load saved contract address + validate
   useEffect(() => {
     const saved = localStorage.getItem("verdaro_contract_address");
-    if (saved) setContractAddress(saved);
-  }, []);
+    if (!saved) return;
+    (async () => {
+      const ok = await validateContract(saved);
+      if (ok) {
+        setContractAddress(saved);
+      } else {
+        localStorage.removeItem("verdaro_contract_address");
+        addLog(
+          "warning",
+          `Saved contract ${saved} is not a valid VerdaroRegistry (likely deployed from an outdated build). Cleared — please redeploy.`
+        );
+      }
+    })();
+  }, [validateContract, addLog]);
 
   const fetchBalance = useCallback(async (addr: string) => {
     if (!window.ethereum) return;
@@ -401,9 +439,17 @@ export default function LaunchPage() {
       addLog("info", `Deploy tx: ${txHash.substring(0, 20)}... awaiting receipt.`);
       const receipt = await waitReceipt(txHash);
       if (receipt?.contractAddress) {
-        setContractAddress(receipt.contractAddress);
-        localStorage.setItem("verdaro_contract_address", receipt.contractAddress);
-        addLog("success", `Contract deployed at ${receipt.contractAddress}`);
+        const newAddr = receipt.contractAddress;
+        addLog("info", `Validating deployed contract at ${newAddr}...`);
+        const ok = await validateContract(newAddr);
+        if (!ok) {
+          throw new Error(
+            "Deployed contract failed VerdaroRegistry validation (usdc() call did not return Arc USDC). Bytecode may be corrupt."
+          );
+        }
+        setContractAddress(newAddr);
+        localStorage.setItem("verdaro_contract_address", newAddr);
+        addLog("success", `Contract deployed and validated at ${newAddr}`);
         await fetchBalance(address);
       } else if (receipt?.status === "0x0") {
         throw new Error("Deploy transaction reverted.");
@@ -416,12 +462,21 @@ export default function LaunchPage() {
     } finally {
       setIsDeployingContract(false);
     }
-  }, [address, addLog, ensureArc, fetchBalance, waitReceipt]);
+  }, [address, addLog, ensureArc, fetchBalance, waitReceipt, validateContract]);
 
-  const useExistingContract = () => {
+  const useExistingContract = async () => {
     const trimmed = contractInput.trim();
     if (!/^0x[a-fA-F0-9]{40}$/.test(trimmed)) {
       alert("Enter a valid 0x address (40 hex chars).");
+      return;
+    }
+    addLog("info", `Validating contract at ${trimmed}...`);
+    const ok = await validateContract(trimmed);
+    if (!ok) {
+      addLog(
+        "error",
+        `Address ${trimmed} is not a valid VerdaroRegistry. Deploy a fresh one instead.`
+      );
       return;
     }
     setContractAddress(trimmed);
