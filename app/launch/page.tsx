@@ -30,10 +30,11 @@ declare global {
   }
 }
 
-const ARC_TESTNET_CHAIN_ID_HEX = "0x4cee42";
 const ARC_TESTNET_CHAIN_ID_DEC = 5042002;
+const ARC_TESTNET_CHAIN_ID_HEX = "0x" + ARC_TESTNET_CHAIN_ID_DEC.toString(16);
 const ARC_TESTNET_RPC = "https://rpc.testnet.arc.network";
 const ARC_TESTNET_EXPLORER = "https://testnet.arcscan.app";
+const USDC_ARC_TESTNET = "0x3600000000000000000000000000000000000000";
 
 type StatusLog = {
   type: "info" | "success" | "warning" | "error" | "agent";
@@ -141,6 +142,34 @@ export default function LaunchPage() {
   useEffect(() => {
     consoleEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [logs]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.ethereum) return;
+    const handleChainChanged = (chainIdHex: string) => {
+      const newChainId = parseInt(chainIdHex, 16);
+      setWeb3ChainId(newChainId);
+      if (newChainId === ARC_TESTNET_CHAIN_ID_DEC && web3Address) {
+        fetchWeb3Balance(web3Address);
+      } else if (newChainId !== ARC_TESTNET_CHAIN_ID_DEC) {
+        setWeb3Balance("0.00");
+      }
+    };
+    const handleAccountsChanged = (accounts: string[]) => {
+      if (accounts.length === 0) {
+        setWeb3Address("");
+        setWeb3Balance("0.00");
+      } else {
+        setWeb3Address(accounts[0]);
+        fetchWeb3Balance(accounts[0]);
+      }
+    };
+    window.ethereum.on?.("chainChanged", handleChainChanged);
+    window.ethereum.on?.("accountsChanged", handleAccountsChanged);
+    return () => {
+      window.ethereum?.removeListener?.("chainChanged", handleChainChanged);
+      window.ethereum?.removeListener?.("accountsChanged", handleAccountsChanged);
+    };
+  }, [web3Address]);
 
   const formatAddress = (addr: string) => {
     if (!addr) return "";
@@ -250,7 +279,7 @@ export default function LaunchPage() {
               {
                 chainId: ARC_TESTNET_CHAIN_ID_HEX,
                 chainName: "Arc Testnet",
-                nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 },
+                nativeCurrency: { name: "USD Coin", symbol: "USDC", decimals: 18 },
                 rpcUrls: [ARC_TESTNET_RPC],
                 blockExplorerUrls: [ARC_TESTNET_EXPLORER],
               },
@@ -260,8 +289,16 @@ export default function LaunchPage() {
           if (web3Address) await fetchWeb3Balance(web3Address);
           addLog("success", "Arc Testnet added and selected");
         } catch (addError: any) {
-          setWeb3Error("Failed to add Arc Testnet configuration.");
-          addLog("error", "Failed to add Arc Testnet config");
+          const msg = String(addError?.message || "").toLowerCase();
+          if (msg.includes("already") || msg.includes("exists") || msg.includes("nickname")) {
+            setWeb3Error(
+              "MetaMask has a stale 'Arc Testnet' entry with wrong chain ID. Open MetaMask → Settings → Networks → delete any existing 'Arc Testnet', then click Connect again."
+            );
+            addLog("error", "Stale Arc Testnet entry in wallet — user must delete it manually");
+          } else {
+            setWeb3Error("Failed to add Arc Testnet: " + (addError?.message || "Unknown"));
+            addLog("error", "Failed to add Arc Testnet config");
+          }
         }
       } else {
         setWeb3Error("Please switch to Arc Testnet manually in your wallet.");
@@ -273,35 +310,68 @@ export default function LaunchPage() {
   const fetchWeb3Balance = async (address: string) => {
     if (!window.ethereum) return;
     try {
+      const paddedAddr = address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+      const balanceOfData = "0x70a08231" + paddedAddr;
+      let erc20Hex: string | null = null;
+      try {
+        erc20Hex = await window.ethereum.request({
+          method: "eth_call",
+          params: [{ to: USDC_ARC_TESTNET, data: balanceOfData }, "latest"],
+        });
+      } catch (e) {
+        console.warn("ERC-20 USDC balanceOf failed, falling back to native", e);
+      }
+      if (erc20Hex && erc20Hex !== "0x" && BigInt(erc20Hex) > 0n) {
+        const balUSDC = Number(BigInt(erc20Hex)) / 1e6;
+        setWeb3Balance(balUSDC.toFixed(2));
+        return;
+      }
       const balanceHex = await window.ethereum.request({
         method: "eth_getBalance",
         params: [address, "latest"],
       });
       const balanceWei = BigInt(balanceHex);
-      const balanceUSDC = Number(balanceWei) / 10 ** 18;
-      setWeb3Balance(balanceUSDC.toFixed(4));
+      const balanceUSDC = Number(balanceWei) / 1e18;
+      setWeb3Balance(balanceUSDC.toFixed(2));
     } catch (e) {
       console.error(e);
     }
   };
 
   const handleDeployContract = async () => {
-    if (!window.ethereum || !web3Address || web3ChainId !== ARC_TESTNET_CHAIN_ID_DEC) {
-      alert("Please connect your wallet to Arc Testnet first.");
+    if (!window.ethereum || !web3Address) {
+      alert("Please connect your wallet first.");
       return;
+    }
+    const currentChainHex = await window.ethereum.request({ method: "eth_chainId" });
+    const currentChain = parseInt(currentChainHex, 16);
+    setWeb3ChainId(currentChain);
+    if (currentChain !== ARC_TESTNET_CHAIN_ID_DEC) {
+      addLog("warning", `Wallet on chain ${currentChain}, expected ${ARC_TESTNET_CHAIN_ID_DEC}. Attempting switch...`);
+      await switchNetworkToArc();
+      const recheckHex = await window.ethereum.request({ method: "eth_chainId" });
+      if (parseInt(recheckHex, 16) !== ARC_TESTNET_CHAIN_ID_DEC) {
+        addLog("error", "Wallet still not on Arc Testnet. Aborting deploy.");
+        return;
+      }
     }
     setIsDeployingContract(true);
     addLog("info", "Initiating contract deployment transaction on Arc Testnet...");
     try {
       const txHash = await window.ethereum.request({
         method: "eth_sendTransaction",
-        params: [{ from: web3Address, data: REGISTRY_BYTECODE }],
+        params: [{
+          from: web3Address,
+          data: REGISTRY_BYTECODE,
+          maxFeePerGas: "0x9502f9000", // 40 gwei — above Arc's 20 gwei floor
+          maxPriorityFeePerGas: "0x77359400", // 2 gwei
+        }],
       });
       addLog("info", `Deploy tx sent: ${txHash.substring(0, 16)}... awaiting confirmation...`);
-      
+
       let receipt = null;
       let retries = 0;
-      while (!receipt && retries < 20) {
+      while (!receipt && retries < 30) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         try {
           receipt = await window.ethereum.request({
@@ -317,12 +387,24 @@ export default function LaunchPage() {
         setContractAddress(newAddr);
         localStorage.setItem("verdaro_contract_address", newAddr);
         addLog("success", `Contract deployed! Address: ${newAddr}`);
+        await fetchWeb3Balance(web3Address);
+      } else if (receipt && receipt.status === "0x0") {
+        throw new Error("Deploy transaction reverted on-chain.");
       } else {
-        throw new Error("Failed to retrieve contract address.");
+        throw new Error("Timed out waiting for receipt. Check ArcScan with tx hash.");
       }
     } catch (err: any) {
       console.error(err);
-      addLog("error", `Deployment failed: ${err.message || "Unknown error"}`);
+      const raw = String(err?.message || err || "Unknown error");
+      let friendly = raw;
+      if (raw.toLowerCase().includes("invalid chain id")) {
+        friendly = "Invalid chain ID — MetaMask has a stale Arc Testnet entry. Open MetaMask → Settings → Networks → delete 'Arc Testnet', then reconnect.";
+      } else if (raw.toLowerCase().includes("user denied") || raw.toLowerCase().includes("user rejected")) {
+        friendly = "You rejected the transaction in MetaMask.";
+      } else if (raw.toLowerCase().includes("insufficient funds")) {
+        friendly = "Insufficient USDC on Arc Testnet. Claim from the faucet first.";
+      }
+      addLog("error", `Deployment failed: ${friendly}`);
     } finally {
       setIsDeployingContract(false);
     }
@@ -350,7 +432,13 @@ export default function LaunchPage() {
 
         const txHash = await window.ethereum.request({
           method: "eth_sendTransaction",
-          params: [{ from: web3Address, to: contractAddress, data: txData }],
+          params: [{
+            from: web3Address,
+            to: contractAddress,
+            data: txData,
+            maxFeePerGas: "0x9502f9000",
+            maxPriorityFeePerGas: "0x77359400",
+          }],
         });
 
         setCurrentTxHash(txHash);
@@ -387,7 +475,13 @@ export default function LaunchPage() {
 
           const verifyTxHash = await window.ethereum.request({
             method: "eth_sendTransaction",
-            params: [{ from: web3Address, to: contractAddress, data: verifyData }],
+            params: [{
+              from: web3Address,
+              to: contractAddress,
+              data: verifyData,
+              maxFeePerGas: "0x9502f9000",
+              maxPriorityFeePerGas: "0x77359400",
+            }],
           });
 
           addLog("info", `Verification tx sent: ${verifyTxHash.substring(0, 16)}...`);
@@ -650,9 +744,18 @@ export default function LaunchPage() {
                           <span className="text-ink/50">Connected Address</span>
                           <span className="text-ink text-[11px] font-semibold">{formatAddress(web3Address)}</span>
                         </div>
-                        <div className="flex justify-between border-b border-ink/5 pb-2">
+                        <div className="flex justify-between border-b border-ink/5 pb-2 items-center">
                           <span className="text-ink/50">Arc Network Balance</span>
-                          <span className="text-field font-bold">{web3Balance} USDC</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-field font-bold">{web3Balance} USDC</span>
+                            <button
+                              onClick={() => web3Address && fetchWeb3Balance(web3Address)}
+                              title="Refresh balance"
+                              className="text-ink/40 hover:text-field transition-colors"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                            </button>
+                          </div>
                         </div>
                         <div className="flex justify-between border-b border-ink/5 pb-2 items-center">
                           <span className="text-ink/50">Switch Chain</span>
