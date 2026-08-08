@@ -110,6 +110,7 @@ export default function LaunchPage() {
 
   // contract
   const [contractAddress, setContractAddress] = useState("");
+  const [contractDeployBlock, setContractDeployBlock] = useState<bigint | null>(null);
   const [contractInput, setContractInput] = useState("");
   const [isDeployingContract, setIsDeployingContract] = useState(false);
   const [poolBalance, setPoolBalance] = useState("0.00");
@@ -190,8 +191,13 @@ export default function LaunchPage() {
       const ok = await validateContract(saved);
       if (ok) {
         setContractAddress(saved);
+        const savedBlock = localStorage.getItem("verdaro_contract_deploy_block");
+        if (savedBlock) {
+          try { setContractDeployBlock(BigInt(savedBlock)); } catch {}
+        }
       } else {
         localStorage.removeItem("verdaro_contract_address");
+        localStorage.removeItem("verdaro_contract_deploy_block");
         addLog(
           "warning",
           `Saved contract ${saved} is not a valid VerdaroRegistry (likely deployed from an outdated build). Cleared — please redeploy.`
@@ -449,6 +455,11 @@ export default function LaunchPage() {
         }
         setContractAddress(newAddr);
         localStorage.setItem("verdaro_contract_address", newAddr);
+        if (receipt.blockNumber) {
+          const deployBlock = BigInt(receipt.blockNumber);
+          setContractDeployBlock(deployBlock);
+          localStorage.setItem("verdaro_contract_deploy_block", deployBlock.toString());
+        }
         addLog("success", `Contract deployed and validated at ${newAddr}`);
         await fetchBalance(address);
       } else if (receipt?.status === "0x0") {
@@ -481,13 +492,17 @@ export default function LaunchPage() {
     }
     setContractAddress(trimmed);
     localStorage.setItem("verdaro_contract_address", trimmed);
+    setContractDeployBlock(null);
+    localStorage.removeItem("verdaro_contract_deploy_block");
     addLog("success", `Using existing contract: ${trimmed}`);
     setContractInput("");
   };
 
   const clearContract = () => {
     localStorage.removeItem("verdaro_contract_address");
+    localStorage.removeItem("verdaro_contract_deploy_block");
     setContractAddress("");
+    setContractDeployBlock(null);
     setSubmissions([]);
     setLedger([]);
     setPoolBalance("0.00");
@@ -598,18 +613,31 @@ export default function LaunchPage() {
     if (!contractAddress) return;
     setIsLoadingLedger(true);
     try {
-      const logsResp = await window.ethereum.request({
-        method: "eth_getLogs",
-        params: [
-          {
-            address: contractAddress,
-            topics: [FARM_VERIFIED_TOPIC],
-            fromBlock: "0x0",
-            toBlock: "latest",
-          },
-        ],
-      });
-      const entries: LedgerEntry[] = (logsResp || []).map((l: any) => {
+      const latestHex: string = await window.ethereum.request({ method: "eth_blockNumber" });
+      const latest = BigInt(latestHex);
+      // Arc RPC caps eth_getLogs range around ~10k blocks. Chunk to stay safe.
+      const CHUNK = 9500n;
+      const FALLBACK_WINDOW = 500_000n; // when deploy block unknown (imported contract)
+      const start = contractDeployBlock ?? (latest > FALLBACK_WINDOW ? latest - FALLBACK_WINDOW : 0n);
+
+      const all: any[] = [];
+      for (let from = start; from <= latest; from += CHUNK + 1n) {
+        const to = from + CHUNK > latest ? latest : from + CHUNK;
+        const resp = await window.ethereum.request({
+          method: "eth_getLogs",
+          params: [
+            {
+              address: contractAddress,
+              topics: [FARM_VERIFIED_TOPIC],
+              fromBlock: "0x" + from.toString(16),
+              toBlock: "0x" + to.toString(16),
+            },
+          ],
+        });
+        if (Array.isArray(resp) && resp.length) all.push(...resp);
+      }
+
+      const entries: LedgerEntry[] = all.map((l: any) => {
         const submissionId = BigInt(l.topics[1]).toString();
         const verifier = "0x" + l.topics[2].slice(-40);
         const data = l.data.replace(/^0x/, "");
@@ -636,7 +664,7 @@ export default function LaunchPage() {
     } finally {
       setIsLoadingLedger(false);
     }
-  }, [contractAddress, addLog]);
+  }, [contractAddress, contractDeployBlock, addLog]);
 
   useEffect(() => {
     if (contractAddress && role === "verifier") loadSubmissions();
