@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { scoreSubmission, parseEvidenceRef } from "@/lib/verify";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -764,16 +765,39 @@ export default function LaunchPage() {
     }
   };
 
+  // ---------- Farmer preview score (rule-based verifier agent) ----------
+  const farmerPreviewScore = useMemo(() => {
+    const cropVal = farmCrop === "Other" ? farmCustomCrop.trim() : farmCrop;
+    if (!cropVal || !farmLocation.trim() || !farmImageHash) return null;
+    return scoreSubmission({
+      crop: cropVal,
+      location: farmLocation,
+      gps: farmCoords,
+      imageHash: farmImageHash,
+    });
+  }, [farmCrop, farmCustomCrop, farmLocation, farmCoords, farmImageHash]);
+
   // ---------- Verifier ----------
+  const [verifyScore, setVerifyScore] = useState<ReturnType<typeof scoreSubmission> | null>(null);
+
   const openVerifyPanel = (sub: Submission) => {
     setExpandedVerifyId(sub.id.toString());
-    setVerifyDecision("approve");
-    setVerifyConfidence("90");
-    setVerifyPayout("24");
+    const parsed = parseEvidenceRef(sub.evidenceHash);
+    const score = scoreSubmission({
+      crop: sub.crop,
+      location: sub.location,
+      gps: parsed.gps,
+      imageHash: parsed.imageHash,
+    });
+    setVerifyScore(score);
+    setVerifyDecision(score.verdict);
+    setVerifyConfidence(score.confidence.toFixed(2));
+    setVerifyPayout(score.suggestedPayout.toFixed(2));
   };
 
   const closeVerifyPanel = () => {
     setExpandedVerifyId(null);
+    setVerifyScore(null);
   };
 
   const ensureAllowance = async (payoutMicroUSDC: bigint): Promise<boolean> => {
@@ -1244,6 +1268,44 @@ export default function LaunchPage() {
                         )}
                       </div>
 
+                      {farmerPreviewScore && (
+                        <div className="border border-ink/10 rounded-md bg-bone/50 p-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[9px] uppercase tracking-widest text-ink/60">
+                              Verifier Agent Preview
+                            </span>
+                            <span
+                              className={`font-mono text-[10px] px-2 py-0.5 rounded ${
+                                farmerPreviewScore.verdict === "approve"
+                                  ? "bg-field/15 text-field"
+                                  : "bg-cherry/15 text-cherry"
+                              }`}
+                            >
+                              {farmerPreviewScore.verdict === "approve" ? "LIKELY APPROVE" : "LIKELY REJECT"}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                            <div>
+                              Confidence: <span className="text-field">{farmerPreviewScore.confidence}%</span>
+                            </div>
+                            <div>
+                              Est. payout: <span className="text-field">{farmerPreviewScore.suggestedPayout} USDC</span>
+                            </div>
+                          </div>
+                          <ul className="text-[10px] text-ink/70 font-sans space-y-0.5">
+                            {farmerPreviewScore.reasons.map((r, i) => (
+                              <li key={i} className="flex gap-1">
+                                <span className={r.ok ? "text-field" : "text-cherry"}>{r.ok ? "✓" : "✗"}</span>
+                                <span>{r.label}<span className="text-ink/40"> (+{r.points})</span></span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-[9px] text-ink/40 italic">
+                            Deterministic rule engine. Verifier still signs the final tx on-chain.
+                          </p>
+                        </div>
+                      )}
+
                       <button
                         onClick={submitEvidence}
                         disabled={isSubmitting || !farmImageHash || !farmLocation.trim()}
@@ -1321,6 +1383,35 @@ export default function LaunchPage() {
                                     </button>
                                   ) : (
                                     <div className="mt-3 pt-3 border-t border-ink/10 space-y-3">
+                                      {verifyScore && (
+                                        <div className="border border-ink/10 rounded bg-bone/40 p-2 space-y-1">
+                                          <div className="flex items-center justify-between">
+                                            <span className="font-mono text-[9px] uppercase tracking-widest text-ink/60">
+                                              Agent Recommendation
+                                            </span>
+                                            <span
+                                              className={`font-mono text-[9px] px-1.5 py-0.5 rounded ${
+                                                verifyScore.verdict === "approve"
+                                                  ? "bg-field/15 text-field"
+                                                  : "bg-cherry/15 text-cherry"
+                                              }`}
+                                            >
+                                              {verifyScore.verdict.toUpperCase()} · {verifyScore.confidence}%
+                                            </span>
+                                          </div>
+                                          <ul className="text-[10px] text-ink/70 font-sans space-y-0.5">
+                                            {verifyScore.reasons.map((r, i) => (
+                                              <li key={i} className="flex gap-1">
+                                                <span className={r.ok ? "text-field" : "text-cherry"}>{r.ok ? "✓" : "✗"}</span>
+                                                <span>{r.label}<span className="text-ink/40"> (+{r.points})</span></span>
+                                              </li>
+                                            ))}
+                                          </ul>
+                                          <p className="text-[9px] text-ink/40 italic">
+                                            Fields below pre-filled from agent — you can override before signing.
+                                          </p>
+                                        </div>
+                                      )}
                                       <div className="flex gap-2">
                                         <button
                                           onClick={() => setVerifyDecision("approve")}
