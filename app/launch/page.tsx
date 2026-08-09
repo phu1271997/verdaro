@@ -143,6 +143,8 @@ export default function LaunchPage() {
   // ledger
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [isLoadingLedger, setIsLoadingLedger] = useState(false);
+  const lastScannedBlockRef = useRef<bigint | null>(null);
+  const ledgerCacheRef = useRef<any[]>([]);
 
   // logs
   const [logs, setLogs] = useState<StatusLog[]>([]);
@@ -507,6 +509,8 @@ export default function LaunchPage() {
     setSubmissions([]);
     setLedger([]);
     setPoolBalance("0.00");
+    lastScannedBlockRef.current = null;
+    ledgerCacheRef.current = [];
   };
 
   useEffect(() => {
@@ -614,31 +618,71 @@ export default function LaunchPage() {
     if (!contractAddress) return;
     setIsLoadingLedger(true);
     try {
-      const latestHex: string = await window.ethereum.request({ method: "eth_blockNumber" });
-      const latest = BigInt(latestHex);
-      // Arc RPC caps eth_getLogs range around ~10k blocks. Chunk to stay safe.
-      const CHUNK = 9500n;
-      const FALLBACK_WINDOW = 500_000n; // when deploy block unknown (imported contract)
-      const start = contractDeployBlock ?? (latest > FALLBACK_WINDOW ? latest - FALLBACK_WINDOW : 0n);
-
-      const all: any[] = [];
-      for (let from = start; from <= latest; from += CHUNK + 1n) {
-        const to = from + CHUNK > latest ? latest : from + CHUNK;
-        const resp = await window.ethereum.request({
-          method: "eth_getLogs",
-          params: [
-            {
-              address: contractAddress,
-              topics: [FARM_VERIFIED_TOPIC],
-              fromBlock: "0x" + from.toString(16),
-              toBlock: "0x" + to.toString(16),
-            },
-          ],
+      // Direct RPC call — bypass MetaMask proxy throttling.
+      const rpcCall = async (method: string, params: any[]): Promise<any> => {
+        const resp = await fetch(ARC_TESTNET_RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
         });
-        if (Array.isArray(resp) && resp.length) all.push(...resp);
+        const json = await resp.json();
+        if (json.error) throw new Error(json.error.message || "RPC error");
+        return json.result;
+      };
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const getLogsWithRetry = async (from: bigint, to: bigint): Promise<any[]> => {
+        let attempt = 0;
+        while (true) {
+          try {
+            const r = await rpcCall("eth_getLogs", [
+              {
+                address: contractAddress,
+                topics: [FARM_VERIFIED_TOPIC],
+                fromBlock: "0x" + from.toString(16),
+                toBlock: "0x" + to.toString(16),
+              },
+            ]);
+            return Array.isArray(r) ? r : [];
+          } catch (e: any) {
+            const msg = (e?.message || "").toLowerCase();
+            if (attempt < 4 && (msg.includes("rate") || msg.includes("limit") || msg.includes("timeout"))) {
+              await sleep(500 * Math.pow(2, attempt));
+              attempt++;
+              continue;
+            }
+            throw e;
+          }
+        }
+      };
+
+      const latestHex: string = await rpcCall("eth_blockNumber", []);
+      const latest = BigInt(latestHex);
+      const CHUNK = 9500n;
+      const FALLBACK_WINDOW = 200_000n;
+
+      // Delta scan: start from last scanned block + 1 if we already have one.
+      const cachedFrom = lastScannedBlockRef.current;
+      const start = cachedFrom !== null
+        ? cachedFrom + 1n
+        : (contractDeployBlock ?? (latest > FALLBACK_WINDOW ? latest - FALLBACK_WINDOW : 0n));
+
+      if (start > latest) {
+        // Nothing new — reuse cache.
+        setIsLoadingLedger(false);
+        return;
       }
 
-      const entries: LedgerEntry[] = all.map((l: any) => {
+      const fresh: any[] = [];
+      for (let from = start; from <= latest; from += CHUNK + 1n) {
+        const to = from + CHUNK > latest ? latest : from + CHUNK;
+        const resp = await getLogsWithRetry(from, to);
+        if (resp.length) fresh.push(...resp);
+        await sleep(120); // gentle pacing between chunks
+      }
+      lastScannedBlockRef.current = latest;
+      ledgerCacheRef.current = [...ledgerCacheRef.current, ...fresh];
+
+      const entries: LedgerEntry[] = ledgerCacheRef.current.map((l: any) => {
         const submissionId = BigInt(l.topics[1]).toString();
         const verifier = "0x" + l.topics[2].slice(-40);
         const data = l.data.replace(/^0x/, "");
