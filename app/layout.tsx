@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { siteTagline, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -12,47 +13,36 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+const siteTitle = `Verdaro — ${siteTagline}`;
+const siteDescription = "Verdaro helps smallholder farmers document their work and receive approved USDC payments on Arc Mainnet.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://verdaro.vercel.app"),
-  title: "Verdaro — Carbon credit verification, settled at the source",
-  description:
-    "Verdaro is an agentic settlement layer for carbon credits. AI verifier agents validate on-farm sustainability practices and pay smallholder farmers directly in USDC, on Arc.",
+  metadataBase: siteUrl,
+  title: siteTitle,
+  description: siteDescription,
   keywords: [
     "carbon credits",
     "stablecoin",
     "USDC",
     "Arc blockchain",
     "Circle",
-    "agentic economy",
+    "farm evidence",
     "smallholder farmers",
     "Vietnam coffee",
-    "EU CBAM",
-    "ERC-8004",
-    "ERC-8183",
   ],
   authors: [{ name: "Verdaro Team" }],
   openGraph: {
-    title: "Verdaro — Carbon credit verification, settled at the source",
-    description:
-      "Autonomous carbon credit verification and USDC settlement for smallholder farmers, built on Arc.",
+    title: siteTitle,
+    description: siteDescription,
     type: "website",
     locale: "en_US",
-    url: "https://verdaro.vercel.app",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Verdaro — Programmable Carbon Settlement on Arc",
-      },
-    ],
+    url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Verdaro — Carbon credit verification, settled at the source",
-    description:
-      "Autonomous carbon credit verification and USDC settlement for smallholder farmers, built on Arc.",
-    images: ["/og-image.png"],
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,

@@ -5,6 +5,7 @@ import { HowItWorks } from "@/components/site/HowItWorks";
 import { Ledger } from "@/components/site/Ledger";
 import { Stack } from "@/components/site/Stack";
 import { Vietnam } from "@/components/site/Vietnam";
+import { Whitepaper } from "@/components/site/Whitepaper";
 import { CTA } from "@/components/site/CTA";
 import { Footer } from "@/components/site/Footer";
 
@@ -19,6 +20,7 @@ export default function Home() {
         <Ledger />
         <Stack />
         <Vietnam />
+        <Whitepaper />
         <CTA />
       </main>
       <Footer />

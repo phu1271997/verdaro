@@ -1,0 +1,8 @@
+.env*
+.git
+.vercel
+.next
+node_modules
+out_contracts
+cache
+broadcast

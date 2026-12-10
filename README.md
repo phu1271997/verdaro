@@ -1,155 +1,71 @@
 # Verdaro
 
-**Agentic carbon credit settlement for smallholder farmers, built on Arc.**
+**Real-world farm payments on Arc Mainnet.**
 
-A submission for the [Programmable Money Hackathon 2026](https://www.encodeclub.com/programmes/arc-hackathon) by Encode Club × Arc/Circle. Track: **Agentic Economy**.
+Verdaro is an independent dapp for documenting changes in farm practice and paying smallholder farmers in USDC after review. The pilot is designed for coffee-growing communities in Vietnam.
 
-This repository contains the landing site and (in progress) the app that lets a smallholder farmer submit on-farm sustainability evidence, have it validated by a crop-specialized AI verifier agent, and receive a USDC settlement directly to an email-onboarded Circle wallet — all on Arc testnet.
+- [Production website](https://verdaro-arc.vercel.app/) · [Settlement workspace](https://verdaro-arc.vercel.app/launch) · [Whitepaper](https://verdaro.gitbook.io/verdaro-docs/)
+- [Project brief](PROJECT.md) · [Arc Mainnet registry](https://explorer.arc.io/address/0xd898EF839DE88dE38113f0560F8fEBEff73D09c8) · [Deployment transaction](https://explorer.arc.io/tx/0x609e9bfd47789c7759dbdf8371f727d02615acc69a248322e5acbfb980b827ee)
 
----
+## How it works
 
-## What&rsquo;s in this repo
+1. **Record.** The farmer selects a crop, growing area, and practice. They add a date, photo, and optional notes for each milestone on the same plot: before the change, after it, and at follow-up. The browser stores the draft locally and hashes each photo on the device. The farmer downloads the JSON, signs a submission on Arc, and shares the JSON and original photos privately.
+2. **Review.** The reviewer opens the submission in the workspace, checks the exported record against its Arc fingerprint, and compares the original photos across the three milestones. An authorized verifier can approve a matched record or reject it. The workspace also supports reviewing earlier single-photo records.
+3. **Settle.** Approval pays the farmer’s wallet from the registry’s funded USDC pool in the same transaction. Both approval and rejection close the submission. The workspace displays the decision, reviewer, and amount paid.
 
-| Path | What it is |
-|------|------------|
-| `app/page.tsx` | Landing page — the thesis, problem, how it works, live-style verification ledger, tech stack, Vietnam context, CTA. |
-| `app/launch/page.tsx` | Launch app entry — currently a status page showing the build checklist for the MVP. Will host the farmer submission flow by August 9. |
-| `components/site/*` | Landing sections. Each section is a self-contained component so the page can be re-arranged easily during review. |
-| `PROJECT.md` | Full project brief. What Verdaro is, who it&rsquo;s for, how the technical stack maps to the two tracks, and the demo submission plan. Read this if you&rsquo;re reviewing the idea. |
+The registry records the farmer wallet, crop and region IDs, a SHA-256 fingerprint of the completed record, the registration time, and the final decision and payout. Original photos, reported dates, practice, and notes are shared privately with the reviewer. The workspace supports preparing, exporting, and checking season records without a wallet or while the registry is paused.
 
----
+## Run locally
 
-## Getting started
+Requirements are Node.js 20.9 or later and npm. Solidity tests also use Foundry.
 
-Requirements: **Node.js 20+**.
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Start the dev server
+```sh
+npm ci
+cp -n .env.example .env.local
 npm run dev
 ```
 
-The site runs at [http://localhost:3000](http://localhost:3000).
+Open the [local landing page](http://localhost:3000/) or the [workspace](http://localhost:3000/launch). To connect the workspace to Arc, set `NEXT_PUBLIC_ARC_REGISTRY_ADDRESS` in `.env.local` to the verified registry address above and restart the dev server. With a blank address, you can still create and check records locally. A compatible browser wallet is required to sign transactions.
 
-## Building for production
+### Checks
 
-```bash
+```sh
+npm run lint
 npm run build
-npm start
+forge test
 ```
 
-## Deploying to Vercel
+## Production deployment
 
-The project is a standard Next.js 15 App Router app with no custom build steps. To deploy:
+The production frontend is hosted on Vercel and uses VerdaroRegistry v2, deployed at Arc Mainnet block `35476199`. On Vercel, set `NEXT_PUBLIC_ARC_REGISTRY_ADDRESS` for the Production environment before building. Next.js includes the address in the client bundle at build time.
 
-1. Push this repository to GitHub.
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
-3. Vercel auto-detects the Next.js framework. Accept the defaults.
-4. Click **Deploy**.
+Arc documents the [network parameters](https://docs.arc.io/arc/references/connect-to-arc) and [USDC contract address](https://docs.arc.io/arc/references/contract-addresses).
 
-No environment variables are required for the landing site. When the app flow lands, the values in `.env.example` will need to be filled in on Vercel (Project → Settings → Environment Variables).
+| Setting | Value |
+| --- | --- |
+| Chain ID | `5042` |
+| RPC | `https://rpc.mainnet.arc.io` |
+| Explorer | `https://explorer.arc.io` |
+| USDC ERC-20 interface | `0x3600000000000000000000000000000000000000` |
+| USDC units | 18 decimals for native gas, 6 decimals for ERC-20 amounts |
+| Pilot cap | 12 USDC per submission (`12000000` in ERC-20 units) |
 
----
+### Deploy a new registry
 
-## Tech stack
+Use a funded, encrypted Foundry keystore called `verdaro-deployer` or adapt the command for your hardware wallet. The deployment signer pays gas. The constructor assigns the admin and verifier roles using `VERDARO_ADMIN` and `VERDARO_VERIFIER`. Set both environment variables to the intended public addresses before running the commands.
 
-| Layer | Choice | Why |
-|-------|--------|-----|
-| Framework | Next.js 15 (App Router) | React Server Components by default; deploys to Vercel with zero config. |
-| Language | TypeScript (strict) | Type safety for a project multiple people (and multiple AIs) will review. |
-| Styling | Tailwind CSS v3 | Design tokens live in `tailwind.config.ts`; no CSS-in-JS overhead. |
-| Fonts | Fraunces (display) + Geist Sans + Geist Mono | Editorial serif with soft/wonk axes for warmth, Geist for the technical body. |
-| Motion | Framer Motion | Subtle scroll reveals only. Respects `prefers-reduced-motion`. |
-| Icons | Lucide React | Consistent, tree-shakable. |
+```sh
+ARC_RPC=https://rpc.mainnet.arc.io
+ARC_USDC=0x3600000000000000000000000000000000000000
+: "${VERDARO_ADMIN:?Set the registry admin address}"
+: "${VERDARO_VERIFIER:?Set the initial verifier address}"
 
-The app portion (post-hackathon) will add: viem, Circle App Kit, Circle Wallets SDK, Anthropic SDK for the verifier agent, and Foundry for the ERC-8183 job contracts.
-
----
-
-## Design system
-
-The visual identity is called **Field Journal**. It borrows from agricultural ledgers, botanical notes, and technical documentation. Colors, type, and spacing all live in `tailwind.config.ts` under a small named token set:
-
-- **paper** `#EDEBE4` — background, warm off-white with a green undertone
-- **ink** `#1A1E1B` — primary text
-- **field** `#2D4A3E` — primary brand green (forest, not neon)
-- **cherry** `#6B2C2C` — deep coffee cherry burgundy, used for cursor-catching accents
-- **bone** `#E5E2D9` — card surfaces
-- **fog** `#7A8078` — muted secondary text
-- **gold** `#A67C3A` — kept in reserve for verification stamps
-
-Section markers are typeset as `§ 01.` in italic Fraunces, referencing legal/academic conventions rather than the templated `01/02/03`.
-
-The signature element is the **Verification Ledger** section — a live-style on-chain ledger sheet with one entry actively verifying. This is the piece the design is organized around.
-
----
-
-## Structure
-
-```
-verdaro/
-├── app/
-│   ├── layout.tsx           # Fonts + metadata
-│   ├── globals.css          # Tailwind + base styles
-│   ├── page.tsx             # Landing (composes all sections)
-│   ├── favicon.svg
-│   └── launch/
-│       └── page.tsx         # Launch app entry
-├── components/
-│   └── site/
-│       ├── Navbar.tsx
-│       ├── Hero.tsx
-│       ├── Problem.tsx       # + SectionEyebrow (shared)
-│       ├── HowItWorks.tsx
-│       ├── Ledger.tsx        # signature
-│       ├── Stack.tsx
-│       ├── Vietnam.tsx
-│       ├── CTA.tsx
-│       └── Footer.tsx
-├── lib/
-│   └── utils.ts             # `cn` helper
-├── public/
-├── tailwind.config.ts
-├── next.config.mjs
-├── tsconfig.json
-├── .env.example
-├── README.md                 # this file
-└── PROJECT.md                # full project brief
+test "$(cast chain-id --rpc-url "$ARC_RPC")" = 5042 || exit 1
+test "$(cast call "$ARC_USDC" 'decimals()(uint8)' --rpc-url "$ARC_RPC")" = 6 || exit 1
+forge test
+forge create contracts/VerdaroRegistry.sol:VerdaroRegistry \
+  --rpc-url "$ARC_RPC" --account verdaro-deployer --broadcast \
+  --constructor-args "$ARC_USDC" "$VERDARO_ADMIN" "$VERDARO_VERIFIER" 12000000
 ```
 
----
-
-## Accessibility & responsiveness
-
-- Semantic HTML throughout (`<header>`, `<main>`, `<section>`, `<footer>`, headings in order).
-- Keyboard-focusable interactive elements retain visible focus states via browser defaults.
-- Layouts collapse cleanly to a single column at `sm:` breakpoint.
-- All animations respect `prefers-reduced-motion` via a global CSS override in `globals.css`.
-- Color pairs meet WCAG AA on the primary combinations (ink on paper, paper on field).
-
----
-
-## Roadmap to the August 9 submission
-
-- [x] Landing page shipped
-- [x] Design system + brand identity
-- [ ] ERC-8183 job contract deployed to Arc testnet
-- [ ] Farmer submission flow (mobile web)
-- [ ] Verifier agent (Claude + vision)
-- [ ] USDC settlement + wallet receipt
-- [ ] Buyer pool dashboard
-- [ ] 3-minute video pitch
-
-See `PROJECT.md` for the full plan.
-
----
-
-## Credits
-
-Built for the **Programmable Money Hackathon** by Encode Club × Arc/Circle, July–August 2026.
-
-Data references: World Bank State of the Carbon Market (2024), Gold Standard smallholder methodology, Verra registry timelines, Vietnam Coffee & Cocoa Association.
-
-Not affiliated with Circle or Arc. All third-party trademarks belong to their respective owners.
+Confirm the receipt and compare `VERSION()`, `usdc()`, `owner()`, `verifiers(address)`, `maxPayout()`, and `paused()` against the deployment settings. A new registry starts paused with an empty pool. The admin can activate it via `setPaused(false)` once the pilot is ready. Approved payments require a funded pool. The admin can update verifier permissions, recover pool funds while paused, and transfer ownership in two steps.

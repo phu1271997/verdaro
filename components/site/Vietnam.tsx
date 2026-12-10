@@ -12,21 +12,17 @@ export function Vietnam() {
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
           <div className="lg:col-span-7">
             <h2 className="font-display text-display-lg text-ink [font-variation-settings:'SOFT'_50,'opsz'_144]">
-              A pilot cohort of{" "}
+              A pilot designed for{" "}
               <span className="italic text-field [font-variation-settings:'SOFT'_100,'WONK'_1,'opsz'_144]">
-                640,000
-              </span>{" "}
-              farms, and a buyer market that has to comply by January.
+                Vietnamese coffee farms.
+              </span>
             </h2>
           </div>
 
           <div className="lg:col-span-5 lg:pt-3">
             <p className="font-sans text-[1.05rem] leading-[1.6] text-ink/75 max-w-prose">
-              Vietnam is the world&rsquo;s second-largest coffee exporter and
-              the largest producer of Robusta. The buyers of that coffee —
-              Nestlé, JDE Peet&rsquo;s, Starbucks, Illy — all sell into the EU,
-              which means they now sit inside the CBAM (Carbon Border
-              Adjustment Mechanism) reporting regime.
+              Cooperatives can help farmers assemble evidence, connect them with
+              reviewers, and coordinate payments funded by a pilot sponsor.
             </p>
           </div>
         </div>
@@ -41,25 +37,25 @@ export function Vietnam() {
             transition={{ duration: 0.5 }}
           >
             <div className="font-mono text-[0.68rem] uppercase tracking-[0.15em] text-cherry mb-6">
-              Regulatory clock
+              Pilot milestones
             </div>
             <div className="space-y-6">
               {[
                 {
-                  when: "Q4 2025",
-                  what: "EU CBAM transitional reporting begins across covered sectors.",
+                  when: "Onboard",
+                  what: "Work with a cooperative to define eligible practices and acceptable evidence.",
                 },
                 {
-                  when: "2026",
-                  what: "Coffee sector traceability requirements from EUDR (Deforestation Regulation) take effect for large importers.",
+                  when: "Review",
+                  what: "Authorized reviewers check privately shared evidence before making a decision.",
                 },
                 {
-                  when: "2027",
-                  what: "Full CBAM financial adjustments phase in. Buyers pay for embedded emissions they cannot trace or offset.",
+                  when: "Settle",
+                  what: "A funded pool pays approved submissions in USDC on Arc.",
                 },
                 {
-                  when: "Today",
-                  what: "Global brands are actively piloting smallholder-scale verification. The infrastructure to serve them does not exist yet.",
+                  when: "Evaluate",
+                  what: "Measure review costs, farmer participation, and payout reliability before expanding.",
                   active: true,
                 },
               ].map((item, i) => (
@@ -100,7 +96,7 @@ export function Vietnam() {
             transition={{ duration: 0.5, delay: 0.1 }}
           >
             <div className="font-mono text-[0.68rem] uppercase tracking-[0.15em] text-cherry mb-6">
-              Where the money goes today
+              Illustrative carbon market cost breakdown
             </div>
 
             <div className="rounded-lg border border-ink/12 overflow-hidden">
@@ -158,10 +154,8 @@ export function Vietnam() {
             </div>
 
             <p className="mt-6 font-sans text-sm text-ink/60 leading-relaxed">
-              With Verdaro, the verifier body and broker layers collapse into an
-              agent stake and an on-chain job contract. Farmer share moves from{" "}
-              <span className="font-mono">8%</span> toward{" "}
-              <span className="font-mono text-field">70%+</span>.
+              Verdaro’s pilot lets sponsors track the full amount paid directly
+              to farmers from the USDC pool.
             </p>
           </motion.div>
         </div>

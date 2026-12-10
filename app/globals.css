@@ -27,6 +27,16 @@
     color: #EDEBE4;
   }
 
+  :focus-visible {
+    outline: 2px solid #2D4A3E;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #EDEBE4;
+  }
+
+  main section[id] {
+    scroll-margin-top: 5rem;
+  }
+
   /* Fraunces variable settings - soft, warm axis */
   .font-display {
     font-variation-settings: "SOFT" 50, "WONK" 0, "opsz" 144;

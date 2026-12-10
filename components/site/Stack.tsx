@@ -6,45 +6,45 @@ import { SectionEyebrow } from "./Problem";
 const layers = [
   {
     role: "Settlement",
-    name: "Arc",
+    name: "Arc Mainnet",
     detail:
-      "Circle\u2019s stablecoin-native L1. Sub-second finality means the farmer sees payment before they close the app. USDC gas keeps a $24 credit from being eaten by fees.",
-    href: "https://docs.arc.network",
+      "Verdaro uses Arc Mainnet to register evidence, record reviewer decisions, and settle approved payments. Network fees are paid in USDC.",
+    href: "https://docs.arc.io/arc/references/connect-to-arc",
   },
   {
-    role: "Job lifecycle",
-    name: "ERC-8183",
+    role: "Submission and payout",
+    name: "VerdaroRegistry",
     detail:
-      "Each verification is a programmable job: farmer posts evidence, agent claims it, deliverable is submitted and evaluated, USDC releases on approval.",
-    href: "https://eips.ethereum.org/EIPS/eip-8183",
+      "The registry records evidence fingerprints and settles approved payouts from a prefunded USDC pool.",
+    href: "/launch",
   },
   {
-    role: "Agent identity",
+    role: "Future integration",
     name: "ERC-8004",
     detail:
-      "Every verifier agent has an on-chain reputation, keyed per crop. A coffee-verified score doesn\u2019t carry over to pepper. Bad calls reduce it.",
+      "An identity and reputation standard for future verifier agents.",
     href: "https://eips.ethereum.org/EIPS/eip-8004",
   },
   {
-    role: "Onboarding",
+    role: "Future integration",
     name: "Circle Wallets",
     detail:
-      "Email-based wallets for farmers. No seed phrases, no browser extension, no crypto vocabulary. The user experience is a receipt, not a hex string.",
+      "An email-based onboarding option for farmer wallets.",
     href: "https://developers.circle.com/wallets",
   },
   {
-    role: "Cross-chain",
+    role: "Future integration",
     name: "Circle Gateway",
     detail:
-      "Buyer brands may hold USDC on Ethereum, Base, or elsewhere. Gateway unifies balances so the verification pool doesn\u2019t care where the funds sit.",
+      "A unified USDC balance could help sponsors fund pilots from other supported chains.",
     href: "https://www.circle.com/gateway",
   },
   {
-    role: "Interface",
-    name: "App Kit",
+    role: "Wallet connection",
+    name: "Browser wallets",
     detail:
-      "The frontend uses Circle\u2019s App Kit adapters to send, swap, and settle without hand-rolled contract calls. A few lines per action.",
-    href: "https://docs.arc.network/app-kit",
+      "Farmers and reviewers sign transactions through an Arc-compatible Ethereum wallet.",
+    href: "https://docs.arc.io/arc/references/connect-to-arc",
   },
 ];
 
@@ -73,11 +73,9 @@ export function Stack() {
           </div>
           <div className="lg:col-span-6 lg:pt-3">
             <p className="font-sans text-[1.05rem] leading-[1.6] text-paper/75 max-w-prose">
-              Verdaro wouldn&rsquo;t work on a general-purpose chain. Volatile
-              gas would swallow the margin, week-long finality would break the
-              user experience, and there&rsquo;d be no agent identity primitive
-              to lean on. Arc and Circle&rsquo;s stack turn each of these
-              problems into a boring integration decision.
+              The pilot uses Arc for USDC fees, evidence records, and settlement.
+              Circle’s developer tools offer paths for future wallet onboarding
+              and sponsor funding.
             </p>
           </div>
         </div>
@@ -106,7 +104,7 @@ export function Stack() {
                 {layer.detail}
               </p>
               <div className="mt-6 font-mono text-[0.65rem] uppercase tracking-wider text-paper/40 group-hover:text-cherry-soft transition-colors">
-                Read docs →
+                {layer.href === "/launch" ? "Open workspace →" : "Read docs →"}
               </div>
             </motion.a>
           ))}

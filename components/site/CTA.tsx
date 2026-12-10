@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { LaunchAppLink } from "@/components/site/LaunchAppLink";
 
 export function CTA() {
   return (
@@ -20,31 +20,30 @@ export function CTA() {
               § 06. Try it
             </div>
             <h2 className="font-display text-display-lg text-ink [font-variation-settings:'SOFT'_50,'opsz'_144]">
-              A working prototype on Arc testnet.{" "}
+              From farm evidence{" "}
               <span className="italic text-field [font-variation-settings:'SOFT'_100,'WONK'_1,'opsz'_144]">
-                See a verification settle.
+                to USDC settlement.
               </span>
             </h2>
             <p className="mt-6 font-sans text-[1.05rem] leading-[1.6] text-ink/70 max-w-prose">
-              The app lets you post a mock farm submission, watch a specialized
-              agent evaluate it, and confirm the USDC payout on-chain — end to
-              end, in under thirty seconds.
+              Open the workspace to check the registry, review current submissions,
+              or connect your browser wallet to use the pilot.
             </p>
           </div>
 
           <div className="lg:col-span-4 flex flex-col gap-3 lg:items-end">
-            <Link
-              href="/launch"
+            <LaunchAppLink
               className="group inline-flex items-center gap-2 rounded-full bg-field px-7 py-4 text-[0.95rem] text-paper hover:bg-field-dark transition-colors w-fit"
             >
               Launch Verdaro
-              <ArrowRight
+              <ArrowUpRight
                 className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
                 strokeWidth={2}
+                aria-hidden="true"
               />
-            </Link>
+            </LaunchAppLink>
             <span className="font-mono text-[0.7rem] uppercase tracking-wider text-ink/40">
-              Testnet · no wallet needed
+              Arc Mainnet · wallet required for transactions
             </span>
           </div>
         </motion.div>

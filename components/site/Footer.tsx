@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LaunchAppLink } from "@/components/site/LaunchAppLink";
 
 export function Footer() {
   return (
@@ -31,8 +31,8 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-5 font-sans text-sm text-ink/60 leading-relaxed max-w-sm">
-              Agentic carbon credit settlement for smallholder farmers. Built
-              on Arc for the Programmable Money Hackathon 2026.
+              Farm evidence and USDC settlement for smallholder farmers.
+              Built on Arc.
             </p>
           </div>
 
@@ -52,12 +52,12 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <Link
-                  href="/launch"
-                  className="hover:text-field transition-colors"
-                >
-                  Launch app
-                </Link>
+                <a href="#whitepaper" className="hover:text-field transition-colors">
+                  Whitepaper
+                </a>
+              </li>
+              <li>
+                <LaunchAppLink className="hover:text-field transition-colors">Launch app</LaunchAppLink>
               </li>
             </ul>
           </div>
@@ -69,7 +69,7 @@ export function Footer() {
             <ul className="space-y-2.5 font-sans text-sm text-ink/75">
               <li>
                 <a
-                  href="https://docs.arc.network"
+                  href="https://docs.arc.io"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-field transition-colors"
@@ -105,16 +105,14 @@ export function Footer() {
               Context
             </div>
             <p className="font-sans text-sm text-ink/60 leading-relaxed">
-              Vietnam has 640,000 smallholder coffee farms and the EU CBAM
-              regime begins financial adjustment in 2027. We&rsquo;re building
-              the settlement layer for that moment.
+              The pilot focuses on coffee-growing communities in Vietnam.
             </p>
           </div>
         </div>
 
         <div className="mt-16 pt-8 border-t border-ink/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="font-mono text-[0.7rem] text-ink/45">
-            © 2026 Verdaro. Hackathon project. Testnet only.
+            © 2026 Verdaro · Arc Mainnet pilot
           </div>
           <div className="font-mono text-[0.7rem] text-ink/45 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-field/60" />

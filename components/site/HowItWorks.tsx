@@ -13,42 +13,42 @@ import {
 const steps = [
   {
     n: "01",
-    title: "Submit",
-    lead: "Farmer opens the app, captures three photos and a soil sample entry from their plot. Geolocation attaches automatically.",
+    title: "Start a record",
+    lead: "The farmer selects a crop, growing area, and practice, then photographs the plot before starting.",
     detail:
-      "Onboarding is email-based via Circle Wallets. The farmer never sees a seed phrase.",
+      "The draft saves dates, notes, and photo fingerprints on the farmer’s device.",
     icon: Camera,
   },
   {
     n: "02",
-    title: "Verify",
-    lead: "A crop-specialized AI verifier agent picks up the job. It inspects the photos for practice signals: shade cover, ground biomass, mulch layers.",
+    title: "Track the change",
+    lead: "The farmer photographs the same plot after the change and again at follow-up.",
     detail:
-      "Each agent stakes USDC and carries a per-crop reputation score under ERC-8004. Wrong calls burn stake.",
+      "The completed record can be downloaded and shared privately with the three original photos.",
     icon: BrainCircuit,
   },
   {
     n: "03",
-    title: "Cross-check",
-    lead: "The agent queries Sentinel-2 tiles, historical weather, and prior submissions from the same plot to confirm consistency.",
+    title: "Review the record",
+    lead: "The reviewer matches the season record to Arc, then checks each original photo and compares the three milestones.",
     detail:
-      "Discrepancies escalate to a human-staked reviewer. Everything else settles autonomously.",
+      "The dates come from the farmer. The reviewer decides whether the photos show the claimed practice.",
     icon: Satellite,
   },
   {
     n: "04",
-    title: "Issue",
-    lead: "If the practice checks out, a carbon credit token is minted with a confidence score and the full evidence hash.",
+    title: "Record",
+    lead: "The registry stores the final review decision and the reviewer’s confidence.",
     detail:
-      "The credit is sold into a pre-funded USDC pool from partner brands preparing for CBAM compliance.",
+      "Every approval is subject to the configured payout cap and available pool funds.",
     icon: BadgeCheck,
   },
   {
     n: "05",
     title: "Settle",
-    lead: "USDC lands in the farmer's wallet in under a second. No brokers. No conversion. No wait.",
+    lead: "Approval releases USDC from the pool directly to the farmer’s wallet in the same transaction.",
     detail:
-      "The farmer sees a plain-language receipt: what was verified, by whom, and how much they earned.",
+      "The workspace shows the decision, the reviewer’s wallet, and the amount paid.",
     icon: Send,
   },
 ];
@@ -61,17 +61,15 @@ export function HowItWorks() {
 
         <div className="mt-8 max-w-3xl">
           <h2 className="font-display text-display-lg text-ink [font-variation-settings:'SOFT'_50,'opsz'_144]">
-            One{" "}
+            From a{" "}
             <span className="italic text-field [font-variation-settings:'SOFT'_100,'WONK'_1,'opsz'_144]">
-              programmable
+              season record
             </span>{" "}
-            job, from evidence to settlement.
+            to a USDC payout.
           </h2>
           <p className="mt-6 font-sans text-[1.05rem] leading-[1.6] text-ink/70 max-w-prose">
-            The full lifecycle runs on ERC-8183 job contracts. Each step is
-            recorded on chain, each agent&rsquo;s stake and reputation move
-            with the outcome, and the farmer&rsquo;s payout is settled in the
-            same transaction that closes the job.
+            VerdaroRegistry records submissions and review decisions on Arc Mainnet.
+            Authorized reviewers sign each decision, and Arc records confirmed payouts.
           </p>
         </div>
 

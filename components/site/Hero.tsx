@@ -1,103 +1,45 @@
-"use client";
-
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { LaunchAppLink } from "@/components/site/LaunchAppLink";
+import { taglineLead, taglineNetwork } from "@/lib/site";
 
 export function Hero() {
   return (
-    <section className="relative pt-14 pb-24 md:pt-24 md:pb-32 overflow-hidden">
-      <div className="container-content grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
-        {/* Left: editorial thesis */}
+    <section className="relative isolate overflow-hidden pb-16 pt-14 md:pb-24 md:pt-24">
+      <div className="container-content relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-8">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex items-center gap-3 mb-8"
-          >
-            <span className="h-px w-8 bg-field/60" />
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-field/80">
-              Programmable Money Hackathon · Agentic Economy Track
+          <h1 className="text-balance font-display text-[clamp(2.25rem,10.75vw,2.625rem)] leading-[1.02] tracking-tight text-ink sm:text-[clamp(2.625rem,6vw,5.75rem)]">
+            {taglineLead}{" "}
+            <span className="block italic text-field [font-variation-settings:'SOFT'_100,'WONK'_1,'opsz'_144]">
+              {taglineNetwork}.
             </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="font-display text-display-xl text-ink [font-variation-settings:'SOFT'_50,'opsz'_144]"
-          >
-            Sixty percent of a farmer&rsquo;s carbon check{" "}
-            <span className="italic text-field [font-variation-settings:'SOFT'_100,'WONK'_1,'opsz'_144]">
-              disappears
-            </span>{" "}
-            before it reaches them.
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="mt-8 max-w-prose font-sans text-[1.125rem] leading-[1.55] text-ink/75"
-          >
-            Verdaro is an agentic settlement layer for carbon credits.
-            Crop-specialized AI verifier agents validate on-farm practice against
-            satellite and weather data, then pay smallholder farmers directly in
-            USDC. No brokers. No paperwork. On Arc.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="mt-10 flex flex-wrap items-center gap-4"
-          >
-            <Link
-              href="/launch"
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80 sm:text-lg">
+            Smallholder farmers document the same plot before a change, after it,
+            and at follow-up. Reviewers check the original photos privately and
+            can release approved USDC payments directly to the farmer’s wallet.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <LaunchAppLink
               className="group inline-flex items-center gap-2 rounded-full bg-field px-6 py-3.5 text-[0.95rem] text-paper hover:bg-field-dark transition-colors"
             >
               Launch app
-              <ArrowRight
+              <ArrowUpRight
                 className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
                 strokeWidth={2}
+                aria-hidden="true"
               />
-            </Link>
+            </LaunchAppLink>
             <a
-              href="#problem"
+              href="#whitepaper"
               className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 px-6 py-3.5 text-[0.95rem] text-ink hover:bg-ink/5 transition-colors"
             >
-              Read the thesis
+              Read the whitepaper
             </a>
-          </motion.div>
-
-          {/* Marginal note */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-16 flex items-start gap-4 border-l-2 border-cherry/40 pl-4"
-          >
-            <span className="font-mono text-xs uppercase tracking-[0.15em] text-cherry mt-1">
-              Note
-            </span>
-            <p className="font-sans text-sm text-ink/60 max-w-md leading-relaxed">
-              This work is being built for the Programmable Money Hackathon by
-              Encode Club × Arc. Testnet only. All figures reference published
-              coffee sector research and Circle/Arc documentation.
-            </p>
-          </motion.div>
+          </div>
         </div>
-
-        {/* Right: verification badge */}
-        <motion.div
-          initial={{ opacity: 0, x: 12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          className="lg:col-span-4"
-        >
-          <VerificationBadge />
-        </motion.div>
+        <div className="min-w-0 max-w-lg lg:col-span-4">
+          <SettlementExample />
+        </div>
       </div>
 
       {/* Ambient topographic pattern */}
@@ -106,58 +48,47 @@ export function Hero() {
   );
 }
 
-function VerificationBadge() {
+function SettlementExample() {
   return (
-    <div className="relative rounded-2xl border border-ink/10 bg-bone/60 p-6 backdrop-blur-sm">
+    <div className="relative rounded-2xl border border-field/20 bg-bone/70 p-5 sm:p-6">
       {/* Corner marks */}
       <CornerMarks />
 
       <div className="flex items-center justify-between mb-6">
         <span className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-field">
-          Verified · On chain
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-field animate-verify-pulse" />
-          <span className="font-mono text-[0.7rem] text-field/80">LIVE</span>
+          Example settlement
         </span>
       </div>
 
       <div className="font-display italic text-[1.75rem] leading-tight text-ink [font-variation-settings:'SOFT'_100,'WONK'_1]">
         Đắk Lắk highlands
       </div>
-      <div className="mt-1 font-mono text-xs text-ink/60">FARM-VN-1247</div>
+      <p className="mt-1 text-sm text-ink/70">Đắk Lắk, Việt Nam</p>
 
       <div className="my-6 h-px bg-ink/10" />
 
-      <dl className="space-y-3.5 font-mono text-[0.78rem]">
-        <div className="flex items-baseline justify-between">
-          <dt className="text-ink/55 uppercase tracking-wider">Crop</dt>
-          <dd className="text-ink">Robusta · shade-grown</dd>
+      <dl className="space-y-3 font-mono text-xs sm:text-sm">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink/70">Crop</dt>
+          <dd className="text-right">Robusta</dd>
         </div>
-        <div className="flex items-baseline justify-between">
-          <dt className="text-ink/55 uppercase tracking-wider">CO₂e saved</dt>
-          <dd className="text-ink tabular-nums">2.4 t</dd>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink/70">Practice</dt>
+          <dd className="text-right">Mulching</dd>
         </div>
-        <div className="flex items-baseline justify-between">
-          <dt className="text-ink/55 uppercase tracking-wider">Confidence</dt>
-          <dd className="text-ink tabular-nums">94.2%</dd>
-        </div>
-        <div className="flex items-baseline justify-between">
-          <dt className="text-ink/55 uppercase tracking-wider">Settled</dt>
-          <dd className="text-field tabular-nums font-semibold">24.00 USDC</dd>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink/70">Payout</dt>
+          <dd className="font-semibold tabular-nums text-field">12.00 USDC</dd>
         </div>
       </dl>
 
-      <div className="mt-6 pt-4 border-t border-ink/10 flex items-center justify-between">
-        <span className="font-mono text-[0.68rem] text-ink/40">
-          0x8f2c…4b19
-        </span>
+      <div className="mt-5 border-t border-ink/10 pt-2">
         <a
           href="#ledger"
-          className="inline-flex items-center gap-1 font-mono text-[0.68rem] uppercase tracking-wider text-field hover:text-field-dark transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-field underline-offset-4 hover:underline"
         >
-          View proof
-          <ArrowUpRight className="w-3 h-3" strokeWidth={2.5} />
+          See ledger example
+          <ArrowUpRight className="size-4" aria-hidden="true" />
         </a>
       </div>
     </div>
