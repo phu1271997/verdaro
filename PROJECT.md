@@ -1,28 +1,28 @@
-# Verdaro Project Brief
+# Verdaro lot passport and premium escrow
 
-Verdaro is an independent dapp for documenting changes in farm practice and settling approved payments in USDC on Arc Mainnet. The pilot is designed for smallholder farmers in Vietnam’s coffee-growing regions.
+Verdaro links coffee lots to their origin and turns traceable delivery into a condition for a buyer’s premium. A buyer can commit a price uplift for coffee that meets a grade, arrives within a delivery window, and has a documented origin. The cooperative receives the agreed uplift for the kilograms the buyer accepts. The buyer gets records they can use during import due diligence, as well as an escrow trail for the premium.
 
-## Farmer, reviewer, and sponsor
+## Participants and responsibilities
 
-The farmer creates a season record for the same plot before the change, after the change, and at follow-up. Each milestone contains a farmer-reported date, one original photo, and optional notes. The browser saves the draft and calculates photo fingerprints locally.
+| Participant | Provides | Gets |
+| --- | --- | --- |
+| Farmer | Plot origin and harvest record | A source record that travels with the lot |
+| Cooperative | Lot composition, coffee grade, moisture and handover IDs | A record of delivery and the premium for accepted weight |
+| Exporter | A custody handover reference | Traceable lot identifiers for shipment records |
+| Buyer | Order terms, funded premium and delivery decision | Source evidence, settlement history and refunds for unaccepted weight |
 
-The farmer registers the completed record on Arc and privately shares the exported JSON and original photos with their reviewer. The reviewer compares the exported record to the registered fingerprint, matches the original photos, and decides whether the record meets the pilot checklist.
+## Evidence and disclosure
 
-The sponsor funds the registry’s USDC pool. When an authorized reviewer approves a pending record, the registry pays the farmer’s wallet in the same transaction, subject to the configured payout cap and the available pool balance. The current deployment uses a 12 USDC cap per submission.
+Each lot lists its source plots with latitude, longitude and area. Plots can include a polygon and references to legality and land-use evidence. Harvest dates and the farmer, cooperative and exporter handovers travel with the lot. A public passport contains the broad region, dates, grade, weight, moisture, custody roles and premium status. A salted evidence hash binds the private data. The passport commitment binds that digest to the public fields. Once recorded by a configured Arc escrow contract, the public fields can be checked against the commitment on-chain.
 
-## Evidence and privacy
+The buyer downloads the detail needed for due diligence as CSV or JSON. Its review checklist covers source geolocation, harvest dates, custody, evidence references and whether grade and delivery match the order. The exported dataset supports an operator’s own risk assessment and filing. [EUDR overview](https://environment.ec.europa.eu/topics/forests/eu-deforestation-regulation-eudr_en)
 
-The public registry records the farmer wallet, broad crop and region identifiers, the fingerprint of the full record, and the registration time. The final decision and any payout are also public. Original images, notes, the selected practice, and reported dates remain in the files shared privately with the reviewer. The reviewer assesses whether each photo shows the claimed plot and practice.
+## Settlement example
 
-## Pilot plan
+A buyer orders 2,500 kg and offers a premium of 0.30 USDC/kg. The buyer escrows 750 USDC. The cooperative delivers 2,400 kg and the buyer accepts that weight. In the demo, the cooperative receives 702 USDC, the platform receives 18 USDC, and 30 USDC returns to the buyer. The separate coffee purchase price stays outside this escrow. A failed verification returns the full premium deposit.
 
-A cooperative and sponsor can start with one eligible practice, such as mulching, and agree on a follow-up period and an evidence checklist. The registry admin manages reviewer permissions and activation. A funded pool is needed for payouts. The pilot can measure completion rate, time to review, requests for additional evidence, and successful settlement before expanding.
+## MVP scope
 
-Pilot payments reward practices accepted under the checklist. Carbon credit issuance would require a separate measurement methodology, independent verification, and a registry that supports issuance.
+The preview contains a Vietnamese cooperative workspace, an English buyer workspace, public QR passports, private data exports, and simulated escrow. Browser storage is specific to the current browser. Public snapshot links can be shared across devices and reflect the exported record. An optional Arc address enables the separate wallet interface in a configured build. This preview’s Arc address is empty.
 
-## Project links
-
-- [Verdaro workspace](https://verdaro-arc.vercel.app/launch)
-- [Verdaro Whitepaper](https://verdaro.gitbook.io/verdaro-docs/)
-- [Arc Mainnet registry](https://explorer.arc.io/address/0xd898EF839DE88dE38113f0560F8fEBEff73D09c8)
-- [Local development and deployment](README.md)
+The earlier VerdaroRegistry v2 deployment is legacy. Its pool was empty when checked for this preview. On-chain reads are the source for its current balance and paused state.

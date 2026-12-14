@@ -78,3 +78,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+@layer components {
+  .studio-panel {
+    @apply min-w-0 rounded-xl border border-field/15 bg-[#faf8f1] p-5 sm:p-6;
+  }
+
+  .studio-input {
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-field/30 bg-white/70 px-3 py-2 text-sm font-normal text-ink;
+  }
+
+  .studio-button {
+    @apply inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg bg-field px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .studio-secondary {
+    @apply inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg border border-field/30 bg-white/35 px-4 py-2.5 text-center text-sm font-semibold text-field-dark hover:bg-field/10 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+}

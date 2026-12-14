@@ -1,23 +1,8 @@
 # Verdaro
 
-**Real-world farm payments on Arc Mainnet.**
+Verdaro gives Vietnamese coffee lots a traceable passport and gives buyers a way to escrow a per-kilogram USDC premium on Arc. This branch is a demo with 20 synthetic source plots, three coffee lots, and simulated orders for a cooperative in Đắk Lắk.
 
-Verdaro is an independent dapp for documenting changes in farm practice and paying smallholder farmers in USDC after review. The pilot is designed for coffee-growing communities in Vietnam.
-
-- [Production website](https://verdaro-arc.vercel.app/) · [Settlement workspace](https://verdaro-arc.vercel.app/launch) · [Whitepaper](https://verdaro.gitbook.io/verdaro-docs/)
-- [Project brief](PROJECT.md) · [Arc Mainnet registry](https://explorer.arc.io/address/0xd898EF839DE88dE38113f0560F8fEBEff73D09c8) · [Deployment transaction](https://explorer.arc.io/tx/0x609e9bfd47789c7759dbdf8371f727d02615acc69a248322e5acbfb980b827ee)
-
-## How it works
-
-1. **Record.** The farmer selects a crop, growing area, and practice. They add a date, photo, and optional notes for each milestone on the same plot: before the change, after it, and at follow-up. The browser stores the draft locally and hashes each photo on the device. The farmer downloads the JSON, signs a submission on Arc, and shares the JSON and original photos privately.
-2. **Review.** The reviewer opens the submission in the workspace, checks the exported record against its Arc fingerprint, and compares the original photos across the three milestones. An authorized verifier can approve a matched record or reject it. The workspace also supports reviewing earlier single-photo records.
-3. **Settle.** Approval pays the farmer’s wallet from the registry’s funded USDC pool in the same transaction. Both approval and rejection close the submission. The workspace displays the decision, reviewer, and amount paid.
-
-The registry records the farmer wallet, crop and region IDs, a SHA-256 fingerprint of the completed record, the registration time, and the final decision and payout. Original photos, reported dates, practice, and notes are shared privately with the reviewer. The workspace supports preparing, exporting, and checking season records without a wallet or while the registry is paused.
-
-## Run locally
-
-Requirements are Node.js 20.9 or later and npm. Solidity tests also use Foundry.
+## Run the demo
 
 ```sh
 npm ci
@@ -25,9 +10,42 @@ cp -n .env.example .env.local
 npm run dev
 ```
 
-Open the [local landing page](http://localhost:3000/) or the [workspace](http://localhost:3000/launch). To connect the workspace to Arc, set `NEXT_PUBLIC_ARC_REGISTRY_ADDRESS` in `.env.local` to the verified registry address above and restart the dev server. With a blank address, you can still create and check records locally. A compatible browser wallet is required to sign transactions.
+1. In **Hợp tác xã** at `/cooperative`, register a source plot using the coordinate grid or latitude and longitude fields. Record the crop, area, and available legality and land-use evidence references. Create a lot from its source plots, and record handovers from the farmer to the cooperative and then to the exporter.
+2. In **Buyer** at `/buyer`, set a grade, quantity, delivery window, and USDC premium per kilogram. The cooperative can accept the demo order and mark a matching lot delivered within the window. Demo updates use browser storage, so both views share the same records in the same browser.
+3. In **Buyer**, open the delivered order, check the linked lot and evidence, then confirm the actual accepted weight. The simulator pays the approved premium minus a 2.5% fee and refunds the rest to the buyer. The funded seed order `DEMO-101` is already delivered for a quick test.
+4. Open `/passport/DL-2601` or a lot’s passport to view its broad origin, harvest, and custody handovers. A QR code contains the public snapshot URL. Copy or scan the complete link to open a browser-created snapshot on another device.
 
-### Checks
+The public snapshot omits exact geolocation, evidence references, custody document IDs, and farmer identity. The link carries a SHA-256 commitment to the public fields and a salted digest of the private evidence. A share link carries the demo status at export time. The demo uses synthetic records, local storage and simulated USDC.
+
+### EUDR export
+
+The buyer can download a data package in CSV or JSON. It includes country of production, lot mass and grade, the harvest window, plot geolocation, custody IDs, and legality and land-use evidence references. The JSON also includes the salt and evidence digest used to verify the passport commitment. Keep exports with the parties performing due diligence.
+
+The checklist checks the presence of evidence references. Operators assess legality and deforestation risk and make any required filing in their own systems. Plots over 4 hectares need a polygon in the demo checklist. The European Commission lists 30 December 2026 as the application date for large and medium operators and traders. [EUDR overview](https://environment.ec.europa.eu/topics/forests/eu-deforestation-regulation-eudr_en) · [Regulation and Article 9](https://eur-lex.europa.eu/eli/reg/2023/1115/2025-12-26/eng)
+
+## Escrow contract
+
+`contracts/VerdaroLotEscrow.sol` escrows the premium only. It accepts whole kilograms and premium rates in 6-decimal USDC units.
+
+- The buyer funds an order for a designated cooperative. That cooperative can accept and then submit the delivered weight and passport hash during the delivery window.
+- The buyer can approve up to the delivered weight. The contract pays the cooperative, deducts the platform fee on the approved amount, and returns the shortfall to the buyer. The deployment fee is immutable and capped at 500 basis points.
+- The buyer can cancel before acceptance or refund an unsuccessful verification. Either party can claim a full refund after expiry. Once delivery is recorded, the buyer has until seven days after the delivery window closes to review it.
+- The contract emits events for funding, acceptance, passport anchoring, settlement and refunds.
+
+## Arc configuration
+
+The preview starts in demo mode. The optional `NEXT_PUBLIC_ARC_LOT_ESCROW_ADDRESS` gates the wallet interface at `/escrow`. A future build can use this interface with a verified, compatible deployment. It checks the configured ERC-20 token and fee cap before sending. When a public passport URL includes the relevant Arc order ID as `?order=<id>` before the snapshot fragment, the viewer checks the commitment against that order and reads its premium status.
+
+| Setting | Public reference |
+| --- | --- |
+| Arc Mainnet chain ID | `5042` |
+| RPC | `https://rpc.mainnet.arc.io` |
+| USDC ERC-20 address | `0x3600000000000000000000000000000000000000` |
+| USDC settlement decimals | 6 |
+
+The repository contains the legacy VerdaroRegistry v2 Solidity source and tests. Its existing pool was empty when checked for this preview. Check the live balance and `paused()` state independently before describing the legacy deployment. [Legacy registry on Arc Explorer](https://explorer.arc.io/address/0xd898EF839DE88dE38113f0560F8fEBEff73D09c8)
+
+## Checks
 
 ```sh
 npm run lint
@@ -35,37 +53,4 @@ npm run build
 forge test
 ```
 
-## Production deployment
-
-The production frontend is hosted on Vercel and uses VerdaroRegistry v2, deployed at Arc Mainnet block `35476199`. On Vercel, set `NEXT_PUBLIC_ARC_REGISTRY_ADDRESS` for the Production environment before building. Next.js includes the address in the client bundle at build time.
-
-Arc documents the [network parameters](https://docs.arc.io/arc/references/connect-to-arc) and [USDC contract address](https://docs.arc.io/arc/references/contract-addresses).
-
-| Setting | Value |
-| --- | --- |
-| Chain ID | `5042` |
-| RPC | `https://rpc.mainnet.arc.io` |
-| Explorer | `https://explorer.arc.io` |
-| USDC ERC-20 interface | `0x3600000000000000000000000000000000000000` |
-| USDC units | 18 decimals for native gas, 6 decimals for ERC-20 amounts |
-| Pilot cap | 12 USDC per submission (`12000000` in ERC-20 units) |
-
-### Deploy a new registry
-
-Use a funded, encrypted Foundry keystore called `verdaro-deployer` or adapt the command for your hardware wallet. The deployment signer pays gas. The constructor assigns the admin and verifier roles using `VERDARO_ADMIN` and `VERDARO_VERIFIER`. Set both environment variables to the intended public addresses before running the commands.
-
-```sh
-ARC_RPC=https://rpc.mainnet.arc.io
-ARC_USDC=0x3600000000000000000000000000000000000000
-: "${VERDARO_ADMIN:?Set the registry admin address}"
-: "${VERDARO_VERIFIER:?Set the initial verifier address}"
-
-test "$(cast chain-id --rpc-url "$ARC_RPC")" = 5042 || exit 1
-test "$(cast call "$ARC_USDC" 'decimals()(uint8)' --rpc-url "$ARC_RPC")" = 6 || exit 1
-forge test
-forge create contracts/VerdaroRegistry.sol:VerdaroRegistry \
-  --rpc-url "$ARC_RPC" --account verdaro-deployer --broadcast \
-  --constructor-args "$ARC_USDC" "$VERDARO_ADMIN" "$VERDARO_VERIFIER" 12000000
-```
-
-Confirm the receipt and compare `VERSION()`, `usdc()`, `owner()`, `verifiers(address)`, `maxPayout()`, and `paused()` against the deployment settings. A new registry starts paused with an empty pool. The admin can activate it via `setPaused(false)` once the pilot is ready. Approved payments require a funded pool. The admin can update verifier permissions, recover pool funds while paused, and transfer ownership in two steps.
+Foundry runs against local test tokens. The MVP uses browser storage and shareable snapshots. Multi-user accounts, permissioned evidence storage, authoritative public indexing and electronic filing need additional infrastructure.

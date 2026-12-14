@@ -14,22 +14,13 @@ const fraunces = Fraunces({
 });
 
 const siteTitle = `Verdaro — ${siteTagline}`;
-const siteDescription = "Verdaro helps smallholder farmers document their work and receive approved USDC payments on Arc Mainnet.";
+const siteDescription = "Trace Vietnamese coffee from source plots to export and settle approved buyer premiums in USDC on Arc.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: siteTitle,
   description: siteDescription,
-  keywords: [
-    "carbon credits",
-    "stablecoin",
-    "USDC",
-    "Arc blockchain",
-    "Circle",
-    "farm evidence",
-    "smallholder farmers",
-    "Vietnam coffee",
-  ],
+  keywords: ["coffee traceability", "lot passport", "EUDR", "USDC escrow", "Arc", "Vietnam coffee"],
   authors: [{ name: "Verdaro Team" }],
   openGraph: {
     title: siteTitle,
@@ -45,8 +36,8 @@ export const metadata: Metadata = {
     images: ["/opengraph-image"],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 

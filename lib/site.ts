@@ -1,6 +1,5 @@
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "verdaro-arc.vercel.app";
-
-export const siteUrl = new URL("https://" + productionHost);
-export const taglineLead = "Real-world farm payments";
-export const taglineNetwork = "on Arc Mainnet";
-export const siteTagline = `${taglineLead} ${taglineNetwork}`;
+const host = process.env.VERCEL_URL ?? "localhost:3000";
+export const siteUrl = new URL((process.env.VERCEL_URL ? "https://" : "http://") + host);
+export const siteTagline = "Coffee lot passports and USDC escrow";
+export const taglineLead = "A passport for every coffee lot.";
+export const taglineNetwork = "Premium escrow on Arc";
