@@ -23,6 +23,6 @@ A buyer orders 2,500 kg and offers a premium of 0.30 USDC/kg. The buyer escrows 
 
 ## MVP scope
 
-The preview contains a Vietnamese cooperative workspace, an English buyer workspace, public QR passports, private data exports, and simulated escrow. Browser storage is specific to the current browser. Public snapshot links can be shared across devices and reflect the exported record. An optional Arc address enables the separate wallet interface in a configured build. This preview’s Arc address is empty.
+The demo contains a Vietnamese cooperative workspace, an English buyer workspace, public QR passports, private data exports, and simulated escrow. Browser storage is specific to the current browser. Public snapshot links can be shared across devices and reflect the exported record. Production provides a separate wallet interface for real USDC escrow on Arc Mainnet. [Production escrow](https://verdaro-arc.vercel.app/escrow)
 
 The earlier VerdaroRegistry v2 deployment is legacy. Its pool was empty when checked for this preview. On-chain reads are the source for its current balance and paused state.

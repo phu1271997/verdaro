@@ -1,6 +1,6 @@
 # Verdaro
 
-Verdaro gives Vietnamese coffee lots a traceable passport and gives buyers a way to escrow a per-kilogram USDC premium on Arc. This branch is a demo with 20 synthetic source plots, three coffee lots, and simulated orders for a cooperative in Đắk Lắk.
+Verdaro gives Vietnamese coffee lots a traceable passport and gives buyers a way to escrow a per-kilogram USDC premium on Arc Mainnet. The interactive demo includes 20 synthetic source plots, three coffee lots, and simulated orders for a cooperative in Đắk Lắk. [Verdaro website](https://verdaro-arc.vercel.app/) · [Arc Mainnet escrow](https://verdaro-arc.vercel.app/escrow)
 
 ## Run the demo
 
@@ -28,13 +28,13 @@ The checklist checks the presence of evidence references. Operators assess legal
 `contracts/VerdaroLotEscrow.sol` escrows the premium only. It accepts whole kilograms and premium rates in 6-decimal USDC units.
 
 - The buyer funds an order for a designated cooperative. That cooperative can accept and then submit the delivered weight and passport hash during the delivery window.
-- The buyer can approve up to the delivered weight. The contract pays the cooperative, deducts the platform fee on the approved amount, and returns the shortfall to the buyer. The deployment fee is immutable and capped at 500 basis points.
+- The buyer can approve up to the delivered weight. The contract deducts the platform fee from the approved premium, pays the cooperative, and returns the shortfall to the buyer. The fee rate is immutable and capped at 500 basis points.
 - The buyer can cancel before acceptance or refund an unsuccessful verification. Either party can claim a full refund after expiry. Once delivery is recorded, the buyer has until seven days after the delivery window closes to review it.
 - The contract emits events for funding, acceptance, passport anchoring, settlement and refunds.
 
-## Arc configuration
+## Arc Mainnet deployment
 
-The preview starts in demo mode. The optional `NEXT_PUBLIC_ARC_LOT_ESCROW_ADDRESS` gates the wallet interface at `/escrow`. A future build can use this interface with a verified, compatible deployment. It checks the configured ERC-20 token and fee cap before sending. When a public passport URL includes the relevant Arc order ID as `?order=<id>` before the snapshot fragment, the viewer checks the commitment against that order and reads its premium status.
+The production build enables the wallet interface at `/escrow` through `NEXT_PUBLIC_ARC_LOT_ESCROW_ADDRESS`. It checks the configured USDC token and fee cap before sending. Preview and local builds use demo mode when that variable is empty. When a public passport URL includes the relevant Arc order ID as `?order=<id>` before the snapshot fragment, the viewer checks the commitment against that order and reads its premium status.
 
 | Setting | Public reference |
 | --- | --- |
@@ -42,6 +42,10 @@ The preview starts in demo mode. The optional `NEXT_PUBLIC_ARC_LOT_ESCROW_ADDRES
 | RPC | `https://rpc.mainnet.arc.io` |
 | USDC ERC-20 address | `0x3600000000000000000000000000000000000000` |
 | USDC settlement decimals | 6 |
+| Escrow contract | [`0x06E1000f17ed4df83940A0b403D69D292188F2b0`](https://explorer.arc.io/address/0x06E1000f17ed4df83940A0b403D69D292188F2b0) |
+| Platform fee | 250 basis points (2.5%) of the approved premium |
+| Fee recipient | `0x21bF8397F10B74D9A7C13b41Ed80D3A0B9A1aBfc` |
+| Deployment | [Block 36,687,368](https://explorer.arc.io/tx/0x1aeedbd66bc292855ddc0d9f5f70c8e80a62c536aacf7adcae71e59f858ea662) |
 
 The repository contains the legacy VerdaroRegistry v2 Solidity source and tests. Its existing pool was empty when checked for this preview. Check the live balance and `paused()` state independently before describing the legacy deployment. [Legacy registry on Arc Explorer](https://explorer.arc.io/address/0xd898EF839DE88dE38113f0560F8fEBEff73D09c8)
 

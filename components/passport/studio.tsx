@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, CircleDot, Coffee, PackageCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { VerdaroBrand } from "@/components/verdaro-brand";
+import { escrowAddress } from "@/lib/arc";
 
 export function StudioHeader({ current, vi = false }: { current?: string; vi?: boolean }) {
   const pages = [
@@ -20,6 +21,12 @@ export function StudioHeader({ current, vi = false }: { current?: string; vi?: b
               {text}
             </Link>
           ))}
+          {escrowAddress && (
+            <Link href="/escrow" aria-current={current === "/escrow" ? "page" : undefined}
+              className="rounded-sm py-2 text-xs font-semibold text-field hover:underline aria-[current=page]:underline sm:text-sm">
+              {vi ? "Ký quỹ trên Arc" : "Arc Mainnet escrow"}
+            </Link>
+          )}
         </nav>
       </div>
     </header>

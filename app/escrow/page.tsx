@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Arc escrow | Verdaro" };
 export default function EscrowPage() {
   return (
     <>
-      <StudioHeader />
+      <StudioHeader current="/escrow" />
       <main className="container-content space-y-5 pb-20 pt-9 sm:pt-12">
         <h1 className="font-display text-display-md text-field-dark">Arc premium escrow</h1>
         {escrowAddress ? <ArcEscrow address={escrowAddress} /> : <Panel title="Demo deployment">
