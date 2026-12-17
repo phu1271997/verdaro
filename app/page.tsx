@@ -1,68 +1,112 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, FileDown, MapPin, ShieldCheck } from "lucide-react";
-import { PassportSpecimen, StudioHeader } from "@/components/passport/studio";
+import { ArrowRight, BookOpen, Check, FileDown, Fingerprint, Layers, MapPin, PackageCheck, ShieldCheck } from "lucide-react";
+import { LaunchButton, MarketingFooter, MarketingHeader } from "@/components/site/marketing";
+import { escrowAddress } from "@/lib/arc";
 
-const steps = [
-  { title: "Record origin", icon: MapPin, text: "The cooperative links every lot to source plots, harvest dates and custody handovers." },
-  { title: "Commit the premium", icon: ShieldCheck, text: "The buyer sets a USDC premium per kilogram and commits it to escrow for the order." },
-  { title: "Verify and settle", icon: FileDown, text: "After delivery, the buyer reviews the passport and confirms the accepted weight. Escrow pays the cooperative and refunds any shortfall." },
+const features = [
+  { title: "Trace the source", icon: MapPin, text: "Link each lot to its source plots, harvest window, grade and custody records." },
+  { title: "Review the evidence", icon: FileDown, text: "Export coordinates, harvest dates and document references for buyer due diligence." },
+  { title: "Settle the premium", icon: ShieldCheck, text: "Escrow a premium in USDC and settle against the weight the buyer accepts." },
 ];
 
 export default function Home() {
   return (
-    <>
-      <StudioHeader />
+    <div className="bg-[#f7f7ef]">
+      <MarketingHeader />
       <main>
-        <section className="overflow-hidden bg-[#203b31] text-[#f7f3e6]">
-          <div className="container-content grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:py-24">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#e4cf9b]">Coffee traceability · USDC escrow on Arc</p>
-              <h1 className="mt-5 max-w-2xl text-balance font-display text-[clamp(2.8rem,7vw,5.25rem)] leading-[0.98] tracking-tight">A passport for every coffee lot.</h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#e3e9dc] sm:text-lg">
-                Trace coffee from the plot to the exporter. Buyers commit a premium and release it after checking the lot and accepting delivery.
+        <section className="container-content pb-12 pt-5 sm:pb-16 sm:pt-7">
+          <div className="relative isolate grid min-w-0 overflow-hidden rounded-[28px] bg-[#16291f] text-[#f3f6e9] lg:grid-cols-[1.16fr_1fr]">
+            <div className="relative z-10 flex flex-col justify-center p-6 py-11 sm:p-11 lg:p-14 xl:p-16">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#d4e3a5]">
+                <span className="size-2 rounded-full bg-[#d4e3a5]" aria-hidden="true" /> Coffee traceability
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href="/buyer" className="studio-button bg-[#efdfb3] text-field-dark hover:bg-[#faedc7]">Open buyer demo <ArrowRight size={16} aria-hidden="true" /></Link>
-                <Link href="/cooperative" className="studio-secondary border-white/45 bg-transparent text-white hover:bg-white/15">Cooperative demo</Link>
+              <h1 className="mt-6 max-w-[11ch] text-balance font-display text-[clamp(2.6rem,6.1vw,5.4rem)] leading-[0.98] tracking-[-0.055em]">
+                A passport for every coffee lot.
+              </h1>
+              <p className="mt-6 max-w-md text-base leading-relaxed text-[#e1e9da]">
+                Trace coffee from the plot to the exporter. Buyers can review origin evidence, commit a USDC premium and settle after delivery.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <LaunchButton className="launch-button bg-[#dbe9a8] text-[#19291e] hover:bg-[#edf5cc]" />
+                <Link href="/whitepaper" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10">
+                  Read whitepaper <ArrowRight size={15} aria-hidden="true" />
+                </Link>
               </div>
-              <p className="mt-4 text-sm text-[#d8e1d7]">Illustrative lots. Simulated escrow.</p>
             </div>
-            <PassportSpecimen />
+            <div className="relative min-h-[320px] overflow-hidden sm:min-h-[420px] lg:min-h-[550px]">
+              <Image src="/coffee-origin.webp" alt="Illustration of ripe coffee cherries in the Vietnamese Central Highlands" fill priority quality={88}
+                sizes="(max-width: 1023px) 95vw, 48vw" className="object-cover object-[57%_48%]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0c1711]/75 via-transparent to-transparent" />
+              <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-2xl border border-white/30 bg-[#17291e]/85 p-4 text-[#f7f7ef] backdrop-blur-md sm:inset-x-7 sm:bottom-7 sm:p-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10"><Fingerprint size={21} aria-hidden="true" /></span>
+                  <div>
+                    <p className="text-xs font-medium text-[#dae7d4]">Sample lot · DL-2601</p>
+                    <p className="mt-0.5 text-sm font-semibold">Đắk Lắk Robusta</p>
+                  </div>
+                </div>
+                <Link href="/passport/DL-2601" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-white/10">
+                  View passport <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-3 rounded-xl border border-[#1e3428]/10 bg-[#eff1e6] p-4 text-sm font-medium text-[#415548] md:grid-cols-3 md:gap-5 md:px-6">
+            <span className="flex items-center gap-2"><MapPin size={17} aria-hidden="true" /> Plot-level origin</span>
+            <span className="flex items-center gap-2"><Layers size={17} aria-hidden="true" /> Custody from farm to export</span>
+            <span className="flex items-center gap-2"><ShieldCheck size={17} aria-hidden="true" /> USDC premium escrow on Arc</span>
           </div>
         </section>
 
-        <section className="container-content py-12 sm:py-16" aria-labelledby="workflow">
-          <h2 id="workflow" className="font-display text-display-md text-field-dark">From harvest to settlement</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {steps.map(({ title, text, icon: Icon }) => (
-              <article key={title} className="studio-panel">
-                <Icon size={23} className="mb-4 text-field" aria-hidden="true" />
-                <h3 className="font-display text-2xl text-field-dark">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/75">{text}</p>
+        <section id="product" className="container-content pb-16 pt-2 sm:pb-24 sm:pt-7">
+          <div className="grid items-end gap-4 md:grid-cols-[1fr_0.68fr]">
+            <h2 className="max-w-[15ch] text-balance font-display text-display-lg text-[#192c22]">Origin, evidence, and payment in one workflow.</h2>
+            <p className="max-w-md text-base leading-relaxed text-[#526357]">The passport travels with the coffee. The buyer uses it to review the shipment before releasing the agreed premium.</p>
+          </div>
+          <div className="mt-7 grid gap-4 md:grid-cols-3">
+            {features.map(({ title, icon: Icon, text }) => (
+              <article key={title} className="rounded-2xl border border-[#1e3428]/10 bg-white p-5 shadow-[0_10px_32px_#1e342808] sm:p-6">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-[#e7eedb] text-[#254535]"><Icon size={22} aria-hidden="true" /></span>
+                <h3 className="mt-5 text-lg font-semibold text-[#192c22]">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#526357]">{text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="border-y border-field/15 bg-[#e7e8dd]">
-          <div className="container-content grid gap-6 py-10 md:grid-cols-2 md:gap-12">
-            <div>
-              <h2 className="font-display text-3xl text-field-dark">Public passport</h2>
-              <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink/75">A QR link shows the region, harvest window, custody roles, and premium status. Exact plot coordinates and evidence references stay in the cooperative and buyer workspace.</p>
-              <Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-field-dark underline" href="/passport/DL-2601">View sample passport <ArrowRight size={16} aria-hidden="true" /></Link>
+        <section id="workflow" className="bg-[#e9eee2]">
+          <div className="container-content grid gap-8 py-12 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+            <div className="self-center">
+              <h2 className="text-balance font-display text-display-lg text-[#192c22]">From plot record to payout.</h2>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-[#526357]">Try with sample records and simulated USDC in the workspace. {escrowAddress ? "Live orders use a separate wallet interface on Arc Mainnet." : "The demo runs locally in your browser."}</p>
+              <div className="mt-6"><LaunchButton /></div>
             </div>
-            <div>
-              <h2 className="font-display text-3xl text-field-dark">Buyer evidence export</h2>
-              <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink/75">Download geolocation, harvest, evidence references and handover IDs to support EUDR due diligence. The operator remains responsible for assessment and submission.</p>
-              <a className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-field-dark underline" href="https://environment.ec.europa.eu/topics/forests/eu-deforestation-regulation-eudr_en">European Commission EUDR guidance</a>
+            <ol className="overflow-hidden rounded-2xl border border-[#1e3428]/10 bg-[#f9faf4]">
+              {[
+                { icon: MapPin, title: "Register the origin", description: "The cooperative records source plots and harvest dates." },
+                { icon: PackageCheck, title: "Record the handover", description: "The lot passport follows the farmer, cooperative and exporter." },
+                { icon: Check, title: "Accept delivery", description: "The buyer confirms the eligible weight. Escrow releases the premium and refunds the difference." },
+              ].map(({ icon: Icon, title, description }) => (
+                <li key={title} className="flex items-start gap-4 border-b border-[#1e3428]/10 p-5 last:border-b-0 sm:p-6">
+                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e6eedb] text-[#254535]"><Icon size={18} aria-hidden="true" /></span>
+                  <div><h3 className="font-semibold text-[#192c22]">{title}</h3><p className="mt-1 text-sm leading-relaxed text-[#526357]">{description}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section className="container-content py-12 sm:py-16">
+          <div className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-[#1e3428]/10 bg-white p-6 sm:p-8">
+            <div className="flex items-center gap-4">
+              <BookOpen className="hidden text-field sm:block" size={29} aria-hidden="true" />
+              <div><h2 className="font-display text-3xl text-[#192c22]">Verdaro Whitepaper</h2><p className="mt-2 text-sm leading-relaxed text-[#526357]">Passport data, custody, EUDR evidence, and the rules behind premium settlement.</p></div>
             </div>
+            <Link href="/whitepaper" className="studio-secondary">Read whitepaper <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </section>
       </main>
-      <footer className="container-content flex flex-wrap justify-between gap-3 py-6 text-sm text-ink/75">
-        <span>Verdaro · Coffee lot passports</span>
-        <a className="underline" href="https://github.com/phu1271997/verdaro/tree/pivot/lot-passport">Project repository</a>
-      </footer>
-    </>
+      <MarketingFooter />
+    </div>
   );
 }

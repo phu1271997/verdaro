@@ -6,7 +6,7 @@ import { ArrowDown, Copy, MapPin, PackageCheck } from "lucide-react";
 import QRCode from "qrcode";
 import { useWorkspace } from "@/lib/demo-workspace";
 import { escrowAddress, loadArcOrder } from "@/lib/arc";
-import { COOPERATIVE, ORIGIN, PREMIUM_STATUS, publicPassport, readShare, shareFragment, type PublicPassport } from "@/lib/passport";
+import { COOPERATIVE, DISPLAY_ORIGIN, PREMIUM_STATUS, publicPassport, readShare, shareFragment, type PublicPassport } from "@/lib/passport";
 import { Panel, StatusPill, StudioHeader } from "./studio";
 
 function subscribeLocation(notify: () => void) {
@@ -79,7 +79,7 @@ function PassportDetails({ passport, origin, orderId, shared }: { passport: Publ
             <span>{matchedAnchor ? "Arc anchor matched" : passport.sample ? "Sample passport" : shared ? "Shared demo snapshot" : "Local demo passport"}</span>
           </div>
           <h1 className="mt-3 font-display text-display-md">{passport.grade}</h1>
-          <p className="mt-4 flex gap-2 text-sm text-[#e3e9dc]"><MapPin size={17} aria-hidden="true" /> {ORIGIN}</p>
+          <p className="mt-4 flex gap-2 text-sm text-[#e3e9dc]"><MapPin size={17} aria-hidden="true" /> {DISPLAY_ORIGIN}</p>
           <p className="mt-1 text-sm text-[#e3e9dc]">{COOPERATIVE}</p>
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/20 pt-5 text-sm">
             <div><dt className="text-[#d8e1d7]">Net mass</dt><dd className="mt-1 text-lg font-medium">{passport.kg.toLocaleString("en-US")} kg</dd></div>

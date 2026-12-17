@@ -17,7 +17,7 @@
   }
 
   body {
-    background-color: #EDEBE4;
+    background-color: #f3f5ee;
     color: #1A1E1B;
     font-feature-settings: "ss01", "ss02", "cv11";
   }
@@ -81,11 +81,11 @@
 
 @layer components {
   .studio-panel {
-    @apply min-w-0 rounded-xl border border-field/15 bg-[#faf8f1] p-5 sm:p-6;
+    @apply min-w-0 rounded-xl border border-field/15 bg-[#fcfdf9] p-5 shadow-[0_8px_26px_#24473708] sm:p-6;
   }
 
   .studio-input {
-    @apply min-h-11 w-full min-w-0 rounded-lg border border-field/30 bg-white/70 px-3 py-2 text-sm font-normal text-ink;
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-field/25 bg-white px-3 py-2 text-sm font-normal text-ink;
   }
 
   .studio-button {
@@ -94,5 +94,58 @@
 
   .studio-secondary {
     @apply inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg border border-field/30 bg-white/35 px-4 py-2.5 text-center text-sm font-semibold text-field-dark hover:bg-field/10 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+}
+
+@layer components {
+  .launch-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#244737] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#183829];
+  }
+}
+
+@layer components {
+  .whitepaper-copy p {
+    @apply mb-4 break-words text-sm leading-7 text-[#405246] sm:text-base;
+  }
+
+  .whitepaper-copy h2 {
+    @apply mb-4 mt-10 scroll-mt-6 border-t border-field/15 pt-6 font-display text-2xl leading-tight text-[#192e23] sm:text-3xl;
+  }
+
+  .whitepaper-copy ul,
+  .whitepaper-copy ol {
+    @apply mb-5 space-y-3 pl-6 text-sm leading-7 text-[#405246] sm:text-base;
+  }
+
+  .whitepaper-copy ul {
+    @apply list-disc;
+  }
+
+  .whitepaper-copy ol {
+    @apply list-decimal;
+  }
+
+  .whitepaper-copy a:not(.launch-button) {
+    @apply font-medium text-[#244737] underline decoration-[#76a58a] underline-offset-4 hover:decoration-[#244737];
+  }
+
+  .whitepaper-copy code {
+    @apply break-all rounded bg-[#edf3e9] px-1 py-0.5 text-xs text-[#244737] sm:text-sm;
+  }
+
+  .whitepaper-table {
+    @apply my-5 overflow-auto rounded-lg border border-field/15;
+  }
+
+  .whitepaper-table table {
+    @apply w-full min-w-[360px] text-left text-sm leading-relaxed;
+  }
+
+  .whitepaper-table th {
+    @apply bg-[#e8f0e5] px-3 py-2.5 font-semibold text-[#192e23];
+  }
+
+  .whitepaper-table td {
+    @apply border-t border-field/10 px-3 py-2.5 align-top text-[#405246];
   }
 }

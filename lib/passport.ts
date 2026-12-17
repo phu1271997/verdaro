@@ -2,6 +2,7 @@ import { formatUnits, parseUnits, sha256, stringToHex } from "viem";
 
 export const COOPERATIVE = "Buôn Ma Thuột Coffee Cooperative";
 export const ORIGIN = "Đắk Lắk, Việt Nam";
+export const DISPLAY_ORIGIN = "Đắk Lắk, Vietnam";
 export const GRADES = ["Robusta Grade 1", "Robusta Grade 2", "Arabica Grade 1"] as const;
 export const CROPS = ["Robusta", "Arabica"] as const;
 export const CUSTODIANS = ["Farmer", "Cooperative", "Exporter"] as const;
@@ -71,10 +72,10 @@ export function parsePolygon(input: string): Plot["polygon"] {
   if (!Array.isArray(polygon) || polygon.length < 4 || polygon.length > 100 || !polygon.every(
     (point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)
       && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90,
-  )) throw new Error("Đa giác cần ít nhất 3 đỉnh và một điểm đóng vòng [kinh độ, vĩ độ].");
+  )) throw new Error("Provide at least three vertices and a closing point as [longitude, latitude] pairs.");
   const first = polygon[0];
   const last = polygon[polygon.length - 1];
-  if (first[0] !== last[0] || first[1] !== last[1] || new Set(polygon.slice(0, -1).map(String)).size < 3) throw new Error("Đa giác phải có 3 đỉnh riêng biệt và khép kín.");
+  if (first[0] !== last[0] || first[1] !== last[1] || new Set(polygon.slice(0, -1).map(String)).size < 3) throw new Error("The polygon must have three distinct vertices and a closed ring.");
   return polygon;
 }
 
