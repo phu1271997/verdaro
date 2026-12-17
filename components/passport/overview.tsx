@@ -1,15 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Box, ChevronDown, CircleHelp, Cloud, Filter, MapPin, Scale, Search, ShoppingBag, Wallet } from "lucide-react";
-import { VerdaroBrand } from "@/components/verdaro-brand";
+import { ArrowRight, ArrowUpRight, Box, ChevronDown, Filter, MapPin, Scale, Search, ShoppingBag, Wallet } from "lucide-react";
 import { ARC_EXPLORER, arcMainnet, escrowAddress } from "@/lib/arc";
-import { LOT_EXAMPLE, reviewExpired, useWorkspace } from "@/lib/demo-workspace";
+import { reviewExpired, useWorkspace } from "@/lib/demo-workspace";
 import { CUSTODIANS, DISPLAY_ORIGIN, premium, usdc, type Lot, type Order } from "@/lib/passport";
 import { SourcePlotMap } from "./source-plot-map";
-import { studioPages } from "./studio";
+import { OrderStatusPill, WorkspaceHeading } from "./studio";
 
 const number = new Intl.NumberFormat("en-US");
 const custodyColors = {
@@ -17,42 +15,9 @@ const custodyColors = {
   Cooperative: "bg-[#293427] text-[#cde3a4]",
   Exporter: "bg-[#203732] text-[#addcd2]",
 };
-const orderColors = {
-  Funded: "bg-[#253347] text-[#bdd7f3]",
-  Accepted: "bg-[#2b3425] text-[#daeaa8]",
-  Delivered: "bg-[#342b23] text-[#f1cda1]",
-  Settled: "bg-[#213930] text-[#b3e2ce]",
-  Refunded: "bg-[#362925] text-[#f1c3b9]",
-};
 
 function latestHolder(lot: Lot) {
   return lot.custody.at(-1)?.holder;
-}
-
-function WorkspaceNavigation() {
-  return (
-    <aside className="border-b border-[#27362d] bg-[#101914] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
-      <div className="flex min-h-[73px] items-center justify-between gap-4 px-5 lg:px-6">
-        <Link href="/launch" aria-label="Verdaro workspace home"><VerdaroBrand dark /></Link>
-        <Link href="/" aria-label="Back to the website" className="workspace-icon-link lg:hidden"><ArrowLeft size={17} aria-hidden="true" /></Link>
-      </div>
-      <nav aria-label="Workspace navigation" className="px-3 pb-3 lg:px-4 lg:pb-0">
-        <ul className="flex flex-wrap gap-1 lg:grid lg:gap-1.5" role="list">
-          {studioPages.map(({ href, label, icon: Icon }) => (
-            <li key={href}>
-              <Link href={href} aria-current={href === "/launch" ? "page" : undefined} className="workspace-nav-link">
-                <Icon size={17} className="shrink-0" aria-hidden="true" /> {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="mt-auto hidden space-y-1 border-t border-[#27362d] px-4 py-4 lg:block">
-        <Link className="workspace-nav-link" href="/whitepaper"><CircleHelp size={17} aria-hidden="true" /> Whitepaper</Link>
-        <Link className="workspace-nav-link" href="/"><ArrowLeft size={17} aria-hidden="true" /> Back to the website</Link>
-      </div>
-    </aside>
-  );
 }
 
 export function WorkspaceOverview() {
@@ -66,65 +31,37 @@ export function WorkspaceOverview() {
   ];
 
   return (
-    <div className="workspace-dark grid min-h-screen bg-[#0b110e] text-[#eef4e9] lg:grid-cols-[206px_minmax(0,1fr)] xl:grid-cols-[224px_minmax(0,1fr)]">
-      <WorkspaceNavigation />
-      <div className="min-w-0">
-        <div className="border-b border-[#26362c] bg-[#0e1611]">
-          <div className="mx-auto flex min-h-[52px] max-w-[1520px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-7 lg:px-8">
-            <p className="font-mono text-xs text-[#a1b2a5]">Workspace <span aria-hidden="true" className="px-1 text-[#718779]">/</span> <span className="text-[#e0eddd]">Overview</span></p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="inline-flex min-h-7 items-center gap-1.5 rounded border border-[#5d4c32] bg-[#2a2318] px-2 text-xs font-medium text-[#f0d5a8]"><Cloud size={13} aria-hidden="true" /> Local demo</span>
-              {escrowAddress && <Link href="/escrow" className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-[#d3ecad] hover:underline"><span className="size-1.5 rounded-full bg-[#bddb83]" aria-hidden="true" /> Arc Mainnet <ArrowUpRight size={12} aria-hidden="true" /></Link>}
-            </div>
+    <>
+      <WorkspaceHeading image title="Verdaro Workspace" description="Track coffee lots, review handovers, and settle buyer premiums on Arc."
+        eyebrow={<><MapPin size={14} aria-hidden="true" /> {DISPLAY_ORIGIN}</>}
+        actions={<>
+          <Link href="/cooperative" className="workspace-primary">Manage coffee lots <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link href="/buyer" className="workspace-secondary">Review orders <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        </>} />
+      <dl className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4" aria-label="Local demo totals">
+        {metrics.map(({ label, value, unit, note, icon: Icon }) => (
+          <div key={label} className="workspace-panel min-w-0 p-3 sm:p-4">
+            <dt className="flex items-center justify-between gap-2 text-xs font-medium text-[#c5d4c4]">{label}<Icon size={17} className="shrink-0 text-[#bcd68d]" aria-hidden="true" /></dt>
+            <dd className="mt-2 break-words font-mono text-xl font-medium leading-tight tracking-tight text-[#f4f7ed] sm:text-2xl">{value}{unit && <span className="ml-1.5 text-xs text-[#b5c8b3]">{unit}</span>}</dd>
+            <dd className="mt-1.5 text-xs leading-relaxed text-[#9aaf9c]">{note}</dd>
           </div>
-        </div>
+        ))}
+      </dl>
 
-        <main className="mx-auto max-w-[1520px] space-y-5 px-4 pb-12 pt-4 sm:px-7 sm:pt-6 lg:px-8" aria-labelledby="workspace-title">
-          <section className="relative isolate overflow-hidden rounded-xl border border-[#35483a] bg-[#18271d]" aria-labelledby="workspace-title">
-            <div className="absolute inset-y-0 right-0 -z-10 w-full sm:w-[70%]" aria-hidden="true">
-              <Image src="/workspace-coffee.webp" alt="" fill priority sizes="(max-width: 639px) 100vw, (max-width: 1023px) 70vw, 62vw" className="object-cover object-[62%_55%] opacity-55 sm:opacity-75" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#18271d] via-[#18271d]/65 to-[#18271d]/25 sm:via-[#18271d]/35 sm:to-[#18271d]/0" />
-            </div>
-            <div className="flex min-h-[192px] flex-wrap items-end justify-between gap-4 p-5 sm:p-7 xl:p-8">
-              <div className="max-w-xl">
-                <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#d4e9b8]"><MapPin size={14} aria-hidden="true" /> {DISPLAY_ORIGIN}</p>
-                <h1 id="workspace-title" className="mt-2 text-balance font-display text-[clamp(2.25rem,4.5vw,4rem)] leading-none tracking-[-0.04em] text-[#f2f5e9]">Verdaro Workspace</h1>
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-[#d3e0cd]">Track coffee lots, review handovers, and settle buyer premiums on Arc.</p>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <Link href="/cooperative" className="workspace-primary">Manage coffee lots <ArrowRight size={16} aria-hidden="true" /></Link>
-                  <Link href="/buyer" className="workspace-secondary">Review orders <ArrowUpRight size={15} aria-hidden="true" /></Link>
-                </div>
-              </div>
-              <Link href={`/passport/${LOT_EXAMPLE}`} className="hidden min-h-10 items-center gap-2 rounded-md border border-[#aaca9f]/40 bg-[#17291f]/85 px-3 text-xs text-[#f0f6e9] hover:bg-[#244334] md:inline-flex">Sample passport <span className="font-mono text-[#d5eca1]">{LOT_EXAMPLE}</span><ArrowUpRight size={14} aria-hidden="true" /></Link>
-            </div>
-          </section>
-
-          <dl className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4" aria-label="Local demo totals">
-            {metrics.map(({ label, value, unit, note, icon: Icon }) => (
-              <div key={label} className="workspace-panel min-w-0 p-3 sm:p-4">
-                <dt className="flex items-center justify-between gap-2 text-xs font-medium text-[#c5d4c4]">{label}<Icon size={17} className="shrink-0 text-[#bcd68d]" aria-hidden="true" /></dt>
-                <dd className="mt-2 break-words font-mono text-xl font-medium leading-tight tracking-tight text-[#f4f7ed] sm:text-2xl">{value}{unit && <span className="ml-1.5 text-xs text-[#b5c8b3]">{unit}</span>}</dd>
-                <dd className="mt-1.5 text-xs leading-relaxed text-[#9aaf9c]">{note}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="grid min-w-0 items-stretch gap-4 2xl:grid-cols-[minmax(0,1.6fr)_minmax(315px,1fr)] min-[1120px]:grid-cols-[minmax(0,1.48fr)_minmax(290px,1fr)]">
-            <LotRegistry lots={lots} />
-            <SourcePlotMap plots={plots} />
-          </div>
-
-          <div className="grid min-w-0 items-stretch gap-4 min-[1120px]:grid-cols-[minmax(0,1.48fr)_minmax(290px,1fr)] 2xl:grid-cols-[minmax(0,1.6fr)_minmax(315px,1fr)]">
-            <OrderQueue orders={orders} />
-            <EscrowPanel />
-          </div>
-          <footer className="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs leading-relaxed text-[#a1b2a5]">
-            <p>Plots, passports, and demo orders are saved in this browser.</p>
-            <Link href="/whitepaper" className="inline-flex min-h-9 items-center gap-1 hover:text-[#d4ec9c]">Whitepaper <ArrowUpRight size={12} aria-hidden="true" /></Link>
-          </footer>
-        </main>
+      <div className="grid min-w-0 items-stretch gap-4 2xl:grid-cols-[minmax(0,1.6fr)_minmax(315px,1fr)] min-[1120px]:grid-cols-[minmax(0,1.48fr)_minmax(290px,1fr)]">
+        <LotRegistry lots={lots} />
+        <SourcePlotMap plots={plots} />
       </div>
-    </div>
+
+      <div className="grid min-w-0 items-stretch gap-4 min-[1120px]:grid-cols-[minmax(0,1.48fr)_minmax(290px,1fr)] 2xl:grid-cols-[minmax(0,1.6fr)_minmax(315px,1fr)]">
+        <OrderQueue orders={orders} />
+        <EscrowPanel />
+      </div>
+      <footer className="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs leading-relaxed text-[#a1b2a5]">
+        <p>Plots, passports, and demo orders are saved in this browser.</p>
+        <Link href="/whitepaper" className="inline-flex min-h-9 items-center gap-1 hover:text-[#d4ec9c]">Whitepaper <ArrowUpRight size={12} aria-hidden="true" /></Link>
+      </footer>
+    </>
   );
 }
 
@@ -202,7 +139,7 @@ function OrderQueue({ orders }: { orders: Order[] }) {
                 <span className="mt-1 block font-mono text-xs font-normal text-[#b7c8b5] sm:hidden">{usdc(premium(order))}</span>
               </th>
               <td className="hidden font-mono text-xs text-[#d1ddd0] sm:table-cell">{usdc(premium(order))}</td>
-              <td className="text-right"><span className={`workspace-pill ${orderColors[order.status]}`}>{order.status}</span></td>
+              <td className="text-right"><OrderStatusPill status={order.status} /></td>
             </tr>
           ))}
         </tbody>

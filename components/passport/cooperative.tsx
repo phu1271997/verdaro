@@ -7,7 +7,7 @@ import {
   COOPERATIVE, CROPS, CUSTODIANS, GRADES, makeId, parsePolygon, passportHash, positiveInt, premium, today, usdc, validDay,
   type Crop, type Grade, type Lot, type Order, type Plot,
 } from "@/lib/passport";
-import { Field, Panel, PassportLink, StatusPill, StudioShell } from "./studio";
+import { Field, OrderStatusPill, Panel, PassportLink, StatusPill, StudioShell, WorkspaceNotice } from "./studio";
 
 export function CooperativeWorkspace() {
   const workspace = useWorkspace();
@@ -29,19 +29,19 @@ export function CooperativeWorkspace() {
   ] as const;
 
   return (
-    <StudioShell current="/cooperative" title="Cooperative workspace"
+    <StudioShell title="Cooperative workspace"
       description={COOPERATIVE + " · Manage source plots, passports, and export handovers."}>
         <nav aria-label="Cooperative records" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {groups.map(({ id, label, count, icon: Icon }) => (
             <button key={id} type="button" aria-pressed={section === id} onClick={() => { setSection(id); setMessage(""); setError(""); }}
-              className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-field/15 bg-[#faf8f1] px-4 py-3 text-left text-sm font-medium text-field-dark aria-pressed:border-field aria-pressed:bg-field aria-pressed:text-white">
+              className="workspace-tab">
               <span className="flex items-center gap-2"><Icon size={17} aria-hidden="true" />{label}</span>
               <span className="font-mono">{count}</span>
             </button>
           ))}
         </nav>
-        {error && <p className="rounded-lg border border-cherry/30 bg-[#f8e9e1] p-3 text-sm text-cherry" role="alert">{error}</p>}
-        {message && <p className="rounded-lg bg-field/10 p-3 text-sm text-field-dark" role="status">{message}</p>}
+        {error && <WorkspaceNotice tone="error">{error}</WorkspaceNotice>}
+        {message && <WorkspaceNotice tone="success">{message}</WorkspaceNotice>}
 
         {section === "plots" && (
           <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -53,11 +53,11 @@ export function CooperativeWorkspace() {
               })} onError={(value) => { setError(value); setMessage(""); }} />
             </Panel>
             <Panel title="Registered plots">
-              <ul className="max-h-[38rem] divide-y divide-field/15 overflow-auto">
+              <ul className="max-h-[38rem] divide-y divide-[#314435] overflow-auto">
                 {workspace.plots.map((plot) => (
                   <li key={plot.id} className="grid grid-cols-[1fr_auto] gap-2 py-3 text-sm">
-                    <div><p className="font-medium">{plot.id} · {plot.crop}</p><p className="mt-1 font-mono text-xs text-ink/70">{plot.lat.toFixed(6)}, {plot.lng.toFixed(6)}</p></div>
-                    <span className="text-field">{plot.areaHa} ha</span>
+                    <div><p className="font-medium">{plot.id} · {plot.crop}</p><p className="mt-1 font-mono text-xs text-[#abbfac]">{plot.lat.toFixed(6)}, {plot.lng.toFixed(6)}</p></div>
+                    <span className="text-[#c9e2ac]">{plot.areaHa} ha</span>
                   </li>
                 ))}
               </ul>
@@ -78,7 +78,7 @@ export function CooperativeWorkspace() {
             <Panel title="Passport and custody">
               <div className="space-y-4">
                 <Field label="Select a lot">
-                  <select className="studio-input" value={activeLot?.id ?? ""} onChange={(event) => setSelectedLot(event.target.value)}>
+                  <select className="workspace-input" value={activeLot?.id ?? ""} onChange={(event) => setSelectedLot(event.target.value)}>
                     {!activeLot && <option value="">Loading lots…</option>}
                     {workspace.lots.map((lot) => <option key={lot.id} value={lot.id}>{lot.id} · {lot.grade} · {lot.kg.toLocaleString("en-US")} kg</option>)}
                   </select>
@@ -131,28 +131,28 @@ function PlotForm({ onSave, onError }: { onSave: (plot: Plot, form: HTMLFormElem
   return (
     <form className="grid gap-4" onSubmit={submit}>
       <div>
-        <div className="relative h-36 cursor-crosshair overflow-hidden rounded-lg border border-field/20 bg-[#e0e5d7] [background-image:linear-gradient(to_right,#52735530_1px,transparent_1px),linear-gradient(to_bottom,#52735530_1px,transparent_1px)] [background-size:24px_24px]"
+        <div className="workspace-plot-grid relative h-36 cursor-crosshair overflow-hidden rounded-lg border border-[#3a5340]"
           onClick={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
             setLng((bounds.left + (bounds.right - bounds.left) * (event.clientX - rect.left) / rect.width).toFixed(6));
             setLat((bounds.top - (bounds.top - bounds.bottom) * (event.clientY - rect.top) / rect.height).toFixed(6));
           }} aria-hidden="true">
-          <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-[#faf8f1]/90 px-2 py-1 text-xs text-field-dark">Đắk Lắk coordinate grid</span>
-          {validPin && <MapPin className="pointer-events-none absolute -translate-x-1/2 -translate-y-full fill-[#f4db9d] text-field-dark" size={25}
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-[#101d15]/90 px-2 py-1 text-xs text-[#d2e4d1]">Đắk Lắk coordinate grid</span>
+          {validPin && <MapPin className="pointer-events-none absolute -translate-x-1/2 -translate-y-full fill-[#d2ea93] text-[#1b3223]" size={25}
             style={{ left: ((+lng - bounds.left) / (bounds.right - bounds.left)) * 100 + "%", top: ((bounds.top - +lat) / (bounds.top - bounds.bottom)) * 100 + "%" }} />}
         </div>
-        <p className="mt-2 text-xs text-ink/70">Pick a point on the illustrative grid or enter measured coordinates below.</p>
+        <p className="mt-2 text-xs text-[#abbfac]">Pick a point on the illustrative grid or enter measured coordinates below.</p>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Latitude"><input className="studio-input" required step="0.000001" type="number" min={-90} max={90} value={lat} onChange={(event) => setLat(event.target.value)} /></Field>
-        <Field label="Longitude"><input className="studio-input" required step="0.000001" type="number" min={-180} max={180} value={lng} onChange={(event) => setLng(event.target.value)} /></Field>
-        <Field label="Coffee variety"><select name="crop" className="studio-input">{CROPS.map((crop) => <option key={crop}>{crop}</option>)}</select></Field>
-        <Field label="Plot area (ha)"><input name="area" className="studio-input" required min="0.01" step="0.01" type="number" /></Field>
+      <div className="grid gap-3 min-[400px]:grid-cols-2">
+        <Field label="Latitude"><input className="workspace-input" required step="0.000001" type="number" min={-90} max={90} value={lat} onChange={(event) => setLat(event.target.value)} /></Field>
+        <Field label="Longitude"><input className="workspace-input" required step="0.000001" type="number" min={-180} max={180} value={lng} onChange={(event) => setLng(event.target.value)} /></Field>
+        <Field label="Coffee variety"><select name="crop" className="workspace-input">{CROPS.map((crop) => <option key={crop}>{crop}</option>)}</select></Field>
+        <Field label="Plot area (ha)"><input name="area" className="workspace-input" required min="0.01" step="0.01" type="number" /></Field>
       </div>
-      <Field label="Legality document reference"><input name="legal" className="studio-input" maxLength={64} placeholder="e.g. LEG-DL-001" /></Field>
-      <Field label="Land-use evidence reference"><input name="land" className="studio-input" maxLength={64} placeholder="e.g. LAND-DL-001" /></Field>
-      <Field label="Polygon [longitude, latitude]"><textarea name="polygon" className="studio-input" maxLength={5000} rows={2} placeholder="Closed ring of coordinates for plots over 4 ha" /></Field>
-      <button className="studio-button">Save plot</button>
+      <Field label="Legality document reference"><input name="legal" className="workspace-input" maxLength={64} placeholder="e.g. LEG-DL-001" /></Field>
+      <Field label="Land-use evidence reference"><input name="land" className="workspace-input" maxLength={64} placeholder="e.g. LAND-DL-001" /></Field>
+      <Field label="Polygon [longitude, latitude]"><textarea name="polygon" className="workspace-input" maxLength={5000} rows={2} placeholder="Closed ring of coordinates for plots over 4 ha" /></Field>
+      <button className="workspace-primary">Save plot</button>
     </form>
   );
 }
@@ -186,22 +186,22 @@ function LotForm({ plots, onSave, onError }: {
 
   return (
     <form className="grid gap-4" onSubmit={submit}>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Net weight (kg)"><input className="studio-input" name="kg" type="number" required min={1} max={1_000_000} step={1} /></Field>
-        <Field label="Moisture (%)"><input className="studio-input" name="moisture" type="number" required min={0} max={100} step={0.1} /></Field>
-        <Field label="Harvest starts"><input className="studio-input" name="start" type="date" required max={today()} /></Field>
-        <Field label="Harvest ends"><input className="studio-input" name="end" type="date" required max={today()} /></Field>
+      <div className="grid gap-3 min-[400px]:grid-cols-2">
+        <Field label="Net weight (kg)"><input className="workspace-input" name="kg" type="number" required min={1} max={1_000_000} step={1} /></Field>
+        <Field label="Moisture (%)"><input className="workspace-input" name="moisture" type="number" required min={0} max={100} step={0.1} /></Field>
+        <Field label="Harvest starts"><input className="workspace-input" name="start" type="date" required max={today()} /></Field>
+        <Field label="Harvest ends"><input className="workspace-input" name="end" type="date" required max={today()} /></Field>
       </div>
-      <Field label="Coffee grade"><select className="studio-input" name="grade" value={grade} onChange={(event) => setGrade(event.target.value as Grade)}>{GRADES.map((item) => <option key={item}>{item}</option>)}</select></Field>
-      <fieldset key={grade} className="rounded-lg border border-field/15 p-3">
+      <Field label="Coffee grade"><select className="workspace-input" name="grade" value={grade} onChange={(event) => setGrade(event.target.value as Grade)}>{GRADES.map((item) => <option key={item}>{item}</option>)}</select></Field>
+      <fieldset key={grade} className="rounded-lg border border-[#314435] p-3">
         <legend className="px-1 text-sm font-medium">Source plots</legend>
         <div className="grid max-h-40 gap-2 overflow-auto sm:grid-cols-2">
           {plots.filter(({ crop }) => grade.startsWith(crop)).map(({ id, crop }) => (
-            <label key={id} className="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="plots" value={id} className="size-4 shrink-0 accent-field" />{id} · {crop}</label>
+            <label key={id} className="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="plots" value={id} className="size-4 shrink-0 accent-[#badb86]" />{id} · {crop}</label>
           ))}
         </div>
       </fieldset>
-      <button className="studio-button">Create lot passport</button>
+      <button className="workspace-primary">Create lot passport</button>
     </form>
   );
 }
@@ -233,20 +233,18 @@ function LotCustody({ lot, action }: { lot: Lot; action: (callback: () => string
   return (
     <>
       <div className="flex flex-wrap gap-2"><StatusPill>{lot.plotIds.length} source plots</StatusPill><StatusPill>{lot.moisture}% moisture</StatusPill></div>
-      <ol className="divide-y divide-field/15 rounded-lg bg-field/5 px-4 text-sm">
-        {lot.custody.map(({ holder, date, ref }) => <li key={holder} className="py-3"><strong>{holder}</strong><p className="mt-0.5 break-words text-xs text-ink/70">{date} · {ref}</p></li>)}
+      <ol className="divide-y divide-[#314435] rounded-lg bg-[#19271e] px-4 text-sm">
+        {lot.custody.map(({ holder, date, ref }) => <li key={holder} className="py-3"><strong>{holder}</strong><p className="mt-0.5 break-words text-xs text-[#abbfac]">{date} · {ref}</p></li>)}
       </ol>
-      {recipient && <form className="grid gap-3 rounded-lg border border-field/15 p-4" onSubmit={transfer}>
-        <Field label={"Handover date to " + recipient.toLowerCase()}><input className="studio-input" name="date" required type="date" min={lot.custody[lot.custody.length - 1].date} max={today()} /></Field>
-        <Field label="Handover document reference"><input className="studio-input" name="ref" required maxLength={60} placeholder="e.g. DL-247-KHO" /></Field>
-        <button className="studio-button">Record handover</button>
+      {recipient && <form className="grid gap-3 rounded-lg border border-[#314435] p-4" onSubmit={transfer}>
+        <Field label={"Handover date to " + recipient.toLowerCase()}><input className="workspace-input" name="date" required type="date" min={lot.custody[lot.custody.length - 1].date} max={today()} /></Field>
+        <Field label="Handover document reference"><input className="workspace-input" name="ref" required maxLength={60} placeholder="e.g. DL-247-KHO" /></Field>
+        <button className="workspace-primary">Record handover</button>
       </form>}
       <PassportLink href={"/passport/" + lot.id}>Open passport and QR code</PassportLink>
     </>
   );
 }
-
-const orderLabels: Record<Order["status"], string> = { Funded: "Funded", Accepted: "Accepted", Delivered: "Delivered", Settled: "Settled", Refunded: "Refunded" };
 
 function CooperativeOrder({ order, lots, action }: { order: Order; lots: Lot[]; action: (callback: () => string) => void }) {
   const expired = reviewExpired(order);
@@ -269,11 +267,11 @@ function CooperativeOrder({ order, lots, action }: { order: Order; lots: Lot[]; 
   }
 
   return (
-    <article className="space-y-3 rounded-lg border border-field/15 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-mono text-sm font-semibold">{order.id}</h3><StatusPill>{orderLabels[order.status]}</StatusPill></div>
+    <article className="space-y-3 rounded-lg border border-[#314435] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-mono text-sm font-semibold">{order.id}</h3><OrderStatusPill status={order.status} /></div>
       <p className="text-sm">{order.kg.toLocaleString("en-US")} kg · {order.grade} · {usdc(premium(order))}</p>
-      <p className="text-xs text-ink/70">Delivery window {order.from} → {order.to}</p>
-      {order.status === "Funded" && !expired && <button type="button" className="studio-button" onClick={() => action(() => {
+      <p className="text-xs text-[#abbfac]">Delivery window {order.from} → {order.to}</p>
+      {order.status === "Funded" && !expired && <button type="button" className="workspace-primary" onClick={() => action(() => {
         updateOrder(order.id, (current) => {
           if (current.status !== "Funded" || reviewExpired(current)) throw new Error("This order is no longer open for acceptance.");
           return { ...current, status: "Accepted" };
@@ -282,12 +280,12 @@ function CooperativeOrder({ order, lots, action }: { order: Order; lots: Lot[]; 
       })}>Accept demo order</button>}
       {order.status === "Accepted" && !expired && (
         <form onSubmit={deliver} className="grid gap-3">
-          <Field label="Delivery lot"><select className="studio-input" name="lot" defaultValue="" required>
+          <Field label="Delivery lot"><select className="workspace-input" name="lot" defaultValue="" required>
             <option value="" disabled>Select a lot handed to the exporter</option>
             {lots.filter((lot) => lot.grade === order.grade && lot.custody.length === 3).map(({ id }) => <option key={id}>{id}</option>)}
           </select></Field>
-          <Field label="Delivered weight (kg)"><input className="studio-input" type="number" name="kg" min={1} max={order.kg} required /></Field>
-          <button className="studio-button">Record demo delivery</button>
+          <Field label="Delivered weight (kg)"><input className="workspace-input" type="number" name="kg" min={1} max={order.kg} required /></Field>
+          <button className="workspace-primary">Record demo delivery</button>
         </form>
       )}
       {order.lotId && <PassportLink href={"/passport/" + order.lotId}>Passport {order.lotId}</PassportLink>}

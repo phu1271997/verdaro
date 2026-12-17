@@ -73,7 +73,7 @@ export function SourcePlotMap({ plots }: { plots: Plot[] }) {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
             <label className="relative inline-block">
               <span className="sr-only">Select source plot</span><Crosshair size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#bbd29d]" aria-hidden="true" />
-              <select className="workspace-control min-h-9 appearance-none pl-8 pr-7 font-mono text-xs" value={selected.id} onChange={(event) => setSelectedId(event.target.value)}>
+              <select className="workspace-control min-h-9 appearance-none pl-8 pr-7 font-mono sm:text-xs" value={selected.id} onChange={(event) => setSelectedId(event.target.value)}>
                 {plots.map(({ id }) => <option key={id}>{id}</option>)}
               </select>
               <ChevronDown size={13} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#a9bdab]" aria-hidden="true" />
