@@ -57,10 +57,12 @@ export function premiumRate(value: FormDataEntryValue | null) {
 }
 
 export const usdc = (units: bigint) => formatUnits(units, 6) + " USDC";
-export const premium = (order: Order, kg = order.kg) => BigInt(order.rate) * BigInt(kg);
+type PremiumTerms = Pick<Order, "kg" | "rate">;
+
+export const premium = (order: PremiumTerms, kg = order.kg) => BigInt(order.rate) * BigInt(kg);
 export const makeId = (prefix: string) => prefix + "-" + crypto.randomUUID().slice(0, 12).toUpperCase();
 
-export function settleAmounts(order: Order, kg: number) {
+export function settleAmounts(order: PremiumTerms, kg: number) {
   const gross = premium(order, kg);
   const fee = gross * BigInt(DEMO_FEE_BPS) / 10_000n;
   return { cooperative: gross - fee, fee, refund: premium(order) - gross };
