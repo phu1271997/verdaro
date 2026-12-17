@@ -104,6 +104,66 @@
 }
 
 @layer components {
+  .workspace-dark {
+    color-scheme: dark;
+  }
+
+  .workspace-dark :focus-visible {
+    outline-color: #d2ec99;
+    box-shadow: 0 0 0 2px #16241a;
+  }
+
+  .workspace-panel {
+    @apply rounded-xl border border-[#293a2e] bg-[#121c16];
+  }
+
+  .workspace-nav-link {
+    @apply flex min-h-10 items-center gap-2.5 rounded-md border border-transparent px-2.5 text-xs font-medium text-[#b6c7b7] transition-colors hover:bg-[#1d2c22] hover:text-[#f0f5ed] aria-[current=page]:border-[#40553a] aria-[current=page]:bg-[#233420] aria-[current=page]:text-[#dbefa9] lg:px-3 lg:text-sm;
+  }
+
+  .workspace-icon-link {
+    @apply inline-flex size-10 items-center justify-center rounded-md border border-[#304337] text-[#c4d5c2] hover:bg-[#223228];
+  }
+
+  .workspace-primary {
+    @apply inline-flex min-h-10 w-fit items-center gap-2 rounded-md bg-[#d2ea93] px-3.5 py-2 text-sm font-semibold text-[#162116] transition-colors hover:bg-[#e1f2b6];
+  }
+
+  .workspace-secondary {
+    @apply inline-flex min-h-10 w-fit items-center gap-2 rounded-md border border-[#a7c3a3]/40 bg-[#1e3025]/90 px-3.5 py-2 text-sm font-semibold text-[#eff5e9] transition-colors hover:bg-[#2e4838];
+  }
+
+  .workspace-text-link {
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-sm text-xs font-medium text-[#d3e8a2] underline-offset-4 hover:underline;
+  }
+
+  .workspace-pill {
+    @apply inline-flex items-center rounded-md px-2 py-1 font-mono text-[11px] font-medium;
+  }
+
+  .workspace-control {
+    @apply min-h-10 min-w-0 rounded-md border border-[#34473a] bg-[#0d1610] px-3 py-1.5 text-sm text-[#edf4e9] placeholder:text-[#9daf9d];
+  }
+
+  .workspace-table thead th {
+    @apply bg-[#19261e] px-4 py-2.5 text-xs font-medium text-[#b1c3b2] sm:px-5;
+  }
+
+  .workspace-table tbody :is(td, th) {
+    @apply border-t border-[#29392d] px-4 py-2.5 align-middle sm:px-5;
+  }
+
+  .workspace-plot-grid {
+    background-color: #102119;
+    background-image:
+      radial-gradient(ellipse at 75% 75%, #244b37 0%, transparent 63%),
+      linear-gradient(to right, #73957026 1px, transparent 1px),
+      linear-gradient(to bottom, #73957026 1px, transparent 1px);
+    background-size: auto, 20px 20px, 20px 20px;
+  }
+}
+
+@layer components {
   .whitepaper-copy p {
     @apply mb-4 break-words text-sm leading-7 text-[#405246] sm:text-base;
   }

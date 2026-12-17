@@ -4,30 +4,31 @@ import type { ReactNode } from "react";
 import { VerdaroBrand } from "@/components/verdaro-brand";
 import { escrowAddress } from "@/lib/arc";
 
+export const studioPages = [
+  { href: "/launch", label: "Overview", icon: LayoutGrid },
+  { href: "/cooperative", label: "Cooperative", icon: MapPinned },
+  { href: "/buyer", label: "Buyer", icon: ShoppingBag },
+  { href: "/passport/DL-2601", label: "Sample passport", icon: ScanLine },
+  ...(escrowAddress ? [{ href: "/escrow", label: "Arc escrow", icon: Wallet }] : []),
+];
+
 export function StudioHeader({ current }: { current?: string }) {
-  const pages = [
-    { href: "/launch", label: "Overview", icon: LayoutGrid },
-    { href: "/cooperative", label: "Cooperative", icon: MapPinned },
-    { href: "/buyer", label: "Buyer", icon: ShoppingBag },
-    { href: "/passport/DL-2601", label: "Sample passport", icon: ScanLine },
-    ...(escrowAddress ? [{ href: "/escrow", label: "Arc escrow", icon: Wallet }] : []),
-  ];
   return (
-    <header className="border-b border-[#244737]/15 bg-[#fbfcf7]">
+    <header className="workspace-dark border-b border-[#2c3c30] bg-[#101713] text-[#eef4e8]">
       <div className="container-content flex min-h-[67px] flex-wrap items-center justify-between gap-2 py-3">
         <div className="flex items-center gap-3">
-          <Link href="/" aria-label="Verdaro home"><VerdaroBrand /></Link>
-          <span className="border-l border-[#244737]/15 pl-3 text-xs font-medium text-[#526357]">Workspace</span>
+          <Link href="/" aria-label="Verdaro home"><VerdaroBrand dark /></Link>
+          <span className="border-l border-[#34463a] pl-3 text-xs font-medium text-[#a7b8a6]">Workspace</span>
         </div>
-        <Link href="/whitepaper" className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#365645] hover:bg-[#eaf0e5]">
+        <Link href="/whitepaper" className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#c6d6c1] hover:bg-[#233329]">
           Whitepaper <ArrowUpRight size={13} aria-hidden="true" />
         </Link>
       </div>
-      <div className="border-t border-[#244737]/10 bg-[#eff2e9]">
+      <div className="border-t border-[#2c3c30] bg-[#17221b]">
         <nav aria-label="Workspace navigation" className="container-content flex flex-wrap items-center gap-x-1 gap-y-2 py-2 sm:gap-x-2">
-          {pages.map(({ href, label, icon: Icon }) => (
+          {studioPages.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
-              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium text-[#496051] transition-colors hover:bg-[#e1e9dc] aria-[current=page]:bg-[#244737] aria-[current=page]:text-white sm:px-4 sm:text-sm">
+              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium text-[#aebcac] transition-colors hover:bg-[#26382d] hover:text-[#f4f7ef] aria-[current=page]:bg-[#2a3824] aria-[current=page]:text-[#e1f6b3] sm:px-4 sm:text-sm">
               <Icon size={15} aria-hidden="true" /> {label}
             </Link>
           ))}
